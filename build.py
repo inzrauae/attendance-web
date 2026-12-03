@@ -128,10 +128,24 @@ def word_count(s):
     return len(strip_tags(re.sub(r"<(script|style|svg)[\s\S]*?</\1>", "", s)).split())
 
 
+def small_img(path):
+    """600 px copy of a blog image made by optimize-images.py, if it exists."""
+    small = re.sub(r"\.webp$", "-600.webp", path)
+    return small if small != path and (OUT / small).exists() else path
+
+
+def srcset_attr(root, path):
+    small = small_img(path)
+    if small == path:
+        return ""
+    return (f' srcset="{root}{small} 600w, {root}{path} 1200w"'
+            ' sizes="(max-width: 820px) 100vw, 760px"')
+
+
 def post_card(root, post):
     b = post["blog"]
     return (f'<a class="card card-link post-card reveal" href="{root}{post["path"]}">'
-            + (f'<img class="post-card-image" src="{root}{b["image"]}" alt="" width="1200" height="675" loading="lazy">' if b.get("image") else
+            + (f'<img class="post-card-image" src="{root}{small_img(b["image"])}" alt="" width="1200" height="675" loading="lazy" decoding="async">' if b.get("image") else
                f'<span class="post-card-image post-card-ph" aria-hidden="true"><svg><use href="#{b.get("icon", "i-doc")}"/></svg></span>') +
             f'<span class="post-cat">{html.escape(b["category"])}</span>'
             f'<h3>{html.escape(post["h1"])}</h3><p>{html.escape(b["excerpt"])}</p>'
@@ -188,7 +202,7 @@ def blog_shell(root, meta, body, crumbs_html, posts):
     figure = ""
     if b.get("image"):
         figure = (f'<figure class="post-figure"><img src="{root}{b["image"]}" alt="{html.escape(b.get("image_alt", strip_tags(meta["h1"])))}" '
-                  f'width="{b.get("image_w", 1200)}" height="{b.get("image_h", 675)}" fetchpriority="high"></figure>')
+                  f'width="{b.get("image_w", 1200)}" height="{b.get("image_h", 675)}"{srcset_attr(root, b["image"])} fetchpriority="high"></figure>')
     article = (f'<article class="section post"><div class="container post-grid">{toc_html}'
                f'<div class="prose post-body">{figure}{take}{body}{sources}{author}{disclaimer}</div></div></article>')
     rel = cards_section(root, related_posts(meta, posts), "Keep reading", "Related articles", "related-title")

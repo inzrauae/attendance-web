@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/attendancesystem/public_html/
+    # Copy only the website (the public folder) into public_html
+    - /bin/cp -R public/. $DEPLOYPATH

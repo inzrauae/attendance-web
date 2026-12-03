@@ -1,0 +1,64 @@
+<!--META
+{
+ "path": "contact/",
+ "nav": "contact",
+ "crumb": "Request a Demo",
+ "priority": "0.7",
+ "title": "Request a Free Demo | AttendanceSystem.lk Sri Lanka",
+ "description": "Book a free demo of the AttendanceSystem.lk attendance, HR and payroll system or get a fingerprint machine quotation anywhere in Sri Lanka.",
+ "schema": [
+  {"@type": "ContactPage", "name": "Contact AttendanceSystem.lk", "url": "https://attendancesystem.lk/contact/", "about": {"@id": "https://attendancesystem.lk/#business"}}
+ ],
+ "reading": ["blog/how-to-choose-fingerprint-machine-sri-lanka/", "blog/monthly-payroll-checklist-sri-lanka/", "blog/what-is-an-hr-system/"]
+}
+-->
+<section class="page-hero has-media">
+ <div class="ph-media"><img src="{{root}}assets/img/attendance-system-sri-lanka-office.webp" srcset="{{root}}assets/img/attendance-system-sri-lanka-office-900.webp 900w, {{root}}assets/img/attendance-system-sri-lanka-office.webp 1536w" sizes="(max-width:760px) 100vw, 60vw" width="1536" height="1024" fetchpriority="high" alt="Sri Lankan HR team booking an attendance and payroll system demo in a Colombo office"></div>
+ <div class="container">
+  {{crumbs}}
+  <h1>Request a <span class="accent">Free Demo</span></h1>
+  <p class="lead">Tell us about your business and we'll show you how AttendanceSystem.lk handles your attendance, HR and payroll — or send you a fingerprint machine quotation.</p>
+ </div>
+</section>
+
+<section class="section">
+ <div class="container split" style="align-items:start">
+  <form class="form" data-lead novalidate>
+   <h2 style="font-size:1.5rem">Book your demo</h2>
+   <div class="row">
+    <div class="field"><label for="f-name">Your name *</label><input id="f-name" name="Name" required autocomplete="name"></div>
+    <div class="field"><label for="f-company">Company *</label><input id="f-company" name="Company" required autocomplete="organization"></div>
+   </div>
+   <div class="row">
+    <div class="field"><label for="f-phone">Phone / WhatsApp *</label><input id="f-phone" name="Phone" type="tel" required autocomplete="tel" placeholder="07X XXX XXXX"></div>
+    <div class="field"><label for="f-email">Email</label><input id="f-email" name="Email" type="email" autocomplete="email"></div>
+   </div>
+   <div class="row">
+    <div class="field"><label for="f-staff">Number of employees</label>
+     <select id="f-staff" name="Employees"><option value="">Select</option><option>1–25</option><option>26–100</option><option>101–500</option><option>500+</option></select></div>
+    <div class="field"><label for="f-city">City / District</label><input id="f-city" name="City" placeholder="e.g. Colombo"></div>
+   </div>
+   <div class="field"><label for="f-need">I'm interested in</label>
+    <select id="f-need" name="Interested in"><option>Complete attendance, HR &amp; payroll system</option><option>Fingerprint machine quotation</option><option>Attendance management system</option><option>Payroll system</option><option>HR system</option></select></div>
+   <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="Message" rows="4" placeholder="Branches, shifts, existing devices…"></textarea></div>
+   <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Request My Free Demo <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+   <p class="form-note">We reply within one business day. Your details are only used to contact you about your enquiry.</p>
+   <p class="form-ok" role="status">Thank you! WhatsApp has opened with your details — send the message and our team will contact you shortly.</p>
+  </form>
+  <div class="media-frame" style="color:var(--text)">
+   <h2 style="font-size:1.4rem;color:#fff">Talk to our team</h2>
+   <p style="color:#c3cde0">Sales, installation and support across Sri Lanka.</p>
+   <ul class="contact-list">
+    <li><svg aria-hidden="true"><use href="#i-phone"/></svg><div><small style="color:var(--muted)">New inquiries</small><br><a href="tel:{{phone_raw}}">{{phone}}</a></div></li>
+    <li><svg aria-hidden="true"><use href="#i-phone"/></svg><div><small style="color:var(--muted)">Service hotline (existing users)</small><br><a href="tel:{{service_raw}}">{{service}}</a></div></li>
+    <li><svg aria-hidden="true"><use href="#i-chat"/></svg><div><small style="color:var(--muted)">WhatsApp &amp; quotations</small><br><a data-wa href="{{root}}contact/" target="_blank" rel="noopener">{{service}}</a></div></li>
+    <li><svg aria-hidden="true"><use href="#i-mail"/></svg><div><small style="color:var(--muted)">Email</small><br><a href="mailto:{{email}}">{{email}}</a></div></li>
+    <li><svg aria-hidden="true"><use href="#i-pin"/></svg><div><small style="color:var(--muted)">Head Office</small><br><strong style="color:#fff">Applantics (Pvt) Ltd<br>02 UB Wijekoon St, Narammala<br><small style="color:var(--muted);font-weight:500">Company No. {{reg_no}}</small></strong></div></li>
+    <li><svg aria-hidden="true"><use href="#i-pin"/></svg><div><small style="color:var(--muted)">Colombo Office</small><br><strong style="color:#fff">101 Horton Pl, Colombo 00700</strong></div></li>
+    <li style="border:0"><svg aria-hidden="true"><use href="#i-clock"/></svg><div><small style="color:var(--muted)">Hours</small><br><strong style="color:#fff">Mon – Sat, 8.30 am – 5.30 pm</strong></div></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+{{reading}}

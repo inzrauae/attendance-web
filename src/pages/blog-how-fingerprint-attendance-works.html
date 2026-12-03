@@ -1,0 +1,169 @@
+<!--META
+{
+  "path": "blog/how-fingerprint-attendance-system-works/",
+  "nav": "blog",
+  "crumbs": [
+    [
+      "Blog",
+      "blog/"
+    ],
+    [
+      "How Fingerprint Attendance Works",
+      "blog/how-fingerprint-attendance-system-works/"
+    ]
+  ],
+  "priority": "0.7",
+  "title": "How Does a Fingerprint Based Attendance System Work? | Sri Lanka Guide",
+  "description": "A plain-English explanation of how a fingerprint based attendance system works: enrolment, templates, matching, accuracy, storage, software and payroll in Sri Lanka.",
+  "h1": "How Does a Fingerprint Based Attendance System Work? A Plain-English Guide",
+  "blog": {
+    "date": "2026-12-03",
+    "order": 11,
+    "category": "Biometric Attendance",
+    "icon": "i-fingerprint",
+    "tags": [
+      "fingerprint",
+      "biometric",
+      "attendance",
+      "security"
+    ],
+    "keywords": [
+      "fingerprint based attendance system",
+      "fingerprint machine",
+      "biometric attendance system",
+      "fingerprint machine sri lanka"
+    ],
+    "excerpt": "What actually happens in the second between placing your finger and hearing 'Thank you'? Enrolment, templates, matching and the journey to payroll, explained simply.",
+    "takeaways": [
+      "A fingerprint machine stores a mathematical template of ridge points, not a photo of the fingerprint.",
+      "Each punch is matched against stored templates in under a second and saved as a time-stamped log.",
+      "Accuracy depends on sensor quality, good enrolment and correct placement more than on brand names.",
+      "The real value comes from software that turns raw logs into attendance, overtime and payroll."
+    ],
+    "sources": [
+      [
+        "NIST — Biometrics resources",
+        "https://www.nist.gov/programs-projects/biometrics"
+      ],
+      [
+        "Department of Labour, Sri Lanka",
+        "https://www.labourdept.gov.lk/"
+      ]
+    ],
+    "image": "assets/img/blog-how-fingerprint-attendance-works.webp",
+    "image_alt": "Finger on an optical attendance scanner with a fingerprint match shown on screen",
+    "image_w": 1672,
+    "image_h": 941
+  },
+  "faq": [
+    [
+      "Does a fingerprint machine store a picture of my fingerprint?",
+      "No. A modern fingerprint attendance machine converts the scan into a template — a set of numbers describing ridge endings and branches. The template cannot practically be turned back into a fingerprint image."
+    ],
+    [
+      "How long does a fingerprint attendance punch take?",
+      "Typically under one second. The machine scans the finger, creates a template, compares it with stored templates and records the time."
+    ],
+    [
+      "What happens if the fingerprint machine cannot read a finger?",
+      "Re-enrol with a different finger, clean the sensor and ask the employee to place the finger flat and centred. For workers with worn fingerprints, a face recognition or card option is a better choice."
+    ],
+    [
+      "Does a fingerprint machine work without internet?",
+      "Yes. Most machines store templates and logs internally and keep working offline. Logs are sent to the attendance software when the network is available."
+    ]
+  ],
+  "ogimage": "assets/img/blog-how-fingerprint-attendance-works.webp"
+}
+-->
+<p>Thousands of Sri Lankan offices, shops and factories start the day the same way: an employee places a finger on a small device at the entrance, a green light flashes and a voice says "Thank you". It looks simple. Behind that second, a <a href="{{root}}biometric-attendance-system-sri-lanka/">fingerprint based attendance system</a> has scanned, measured, compared and recorded — and later, it will decide whether that person was late, earned overtime or should be paid for the day.</p>
+<p>Understanding how this works helps you choose the right machine, enrol employees properly, answer staff questions about privacy and fix problems quickly. This guide explains it in plain English, without the sales talk.</p>
+
+<h2 id="parts">The three parts of a fingerprint attendance system</h2>
+<p>Every system, whatever the brand, has three layers:</p>
+<ol>
+ <li><strong>The device</strong> — the <a href="{{root}}fingerprint-machine-sri-lanka/">fingerprint machine</a> on the wall, with a sensor, a small processor, memory, a display and a network connection.</li>
+ <li><strong>The attendance software</strong> — which collects logs from one or many devices and applies your shifts, grace periods, leave and overtime rules.</li>
+ <li><strong>Payroll and HR</strong> — where approved hours become salary, overtime pay, no-pay deductions and attendance allowances.</li>
+</ol>
+<p>Many buyers focus only on the first layer. In practice, the second and third layers decide how much time you save each month.</p>
+
+<h2 id="enrolment">Step 1: Enrolment — teaching the machine your fingers</h2>
+<p>Before anyone can punch, an administrator enrols each employee. The employee's ID number is entered on the machine or in the software, and the employee places the same finger on the sensor three times. The device combines those scans into a single, high-quality reference.</p>
+<p>Good practice during enrolment makes a huge difference later:</p>
+<ul>
+ <li><strong>Enrol two fingers per person</strong> — usually both index fingers — so a cut or plaster on one finger does not stop attendance.</li>
+ <li><strong>Use clean, dry hands.</strong> Very dry, wet or oily fingers produce poor templates.</li>
+ <li><strong>Place the finger flat and centred,</strong> covering the sensor, not just the fingertip.</li>
+ <li><strong>Test immediately.</strong> Ask the employee to punch twice before leaving the machine.</li>
+</ul>
+<p>Most of the "the machine doesn't recognise me" complaints we hear trace back to rushed enrolment on the first day.</p>
+
+<h2 id="template">Step 2: From fingerprint to template</h2>
+<p>A fingerprint is a pattern of ridges and valleys. Where a ridge ends or splits into two, there is a point called a <strong>minutia</strong>. A typical finger has dozens of these points, and their positions and directions are unique to each person.</p>
+<p>The machine does not keep the image of the fingerprint. Instead, its algorithm finds the minutiae, measures their positions and angles, and stores them as a compact list of numbers called a <strong>template</strong>. A template is usually a few hundred bytes to around a kilobyte — tiny compared with a photo. This matters for two reasons:</p>
+<ul>
+ <li><strong>Speed:</strong> comparing small templates is fast, even with thousands of employees.</li>
+ <li><strong>Privacy:</strong> a template cannot practically be reversed into a usable fingerprint image. Our article on <a href="{{root}}blog/biometric-attendance-data-privacy-sri-lanka/">biometric data and privacy in Sri Lanka</a> covers how to explain this to staff.</li>
+</ul>
+
+<h2 id="matching">Step 3: Matching — 1:1 and 1:N</h2>
+<p>When an employee punches, the machine creates a new template from the live scan and compares it with stored templates. There are two ways to do this:</p>
+<div class="table-wrap">
+ <table>
+  <thead><tr><th scope="col">Mode</th><th scope="col">How it works</th><th scope="col">Typical use</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">1:N (identification)</th><td>The employee only places a finger; the machine searches all stored templates for a match.</td><td>Most offices, shops and factories — fastest for staff</td></tr>
+   <tr><th scope="row">1:1 (verification)</th><td>The employee enters an ID or shows a card first, and the machine compares against that person's template only.</td><td>Very large workforces, high-security doors, difficult fingerprints</td></tr>
+  </tbody>
+ </table>
+</div>
+<p>The comparison produces a similarity score. If the score passes the threshold set on the device, the punch is accepted. Set the threshold too low and the wrong person might be accepted; too high and genuine employees are rejected. Manufacturers describe this balance with two measures: <strong>false acceptance rate</strong> (FAR) and <strong>false rejection rate</strong> (FRR). For attendance, the factory default threshold is usually right.</p>
+
+<h2 id="sensors">Sensors: optical vs capacitive</h2>
+<p>Most attendance machines sold in Sri Lanka use <strong>optical sensors</strong> — a small glass prism, light and a camera. They are robust, affordable and handle heavy daily use. Some devices use <strong>capacitive</strong> sensors that measure tiny electrical differences between ridges and valleys; they are compact but can be more sensitive to dry skin and static.</p>
+<p>Better machines add <strong>live finger detection</strong>, which rejects fake fingers made from silicone or film. If proxy attendance is a concern in your workplace, ask for this feature specifically. Our <a href="{{root}}blog/how-to-choose-fingerprint-machine-sri-lanka/">fingerprint machine buying guide</a> lists the other specifications worth checking.</p>
+
+<h2 id="logs">Step 4: The attendance log</h2>
+<p>Once a match is found, the device writes a log: employee ID, date, time, device number and sometimes a status such as "check-in" or "check-out". These logs stay in the machine's memory — typically tens of thousands to over a hundred thousand records — so attendance keeps working during network or power interruptions as long as the device has power.</p>
+<p>Logs leave the device in one of three ways:</p>
+<ul>
+ <li><strong>USB download</strong> — someone copies the logs to a flash drive. Simple, but manual and easy to forget.</li>
+ <li><strong>LAN (TCP/IP)</strong> — software on an office computer pulls logs over the network.</li>
+ <li><strong>Cloud push</strong> — the device sends logs to a cloud server over the internet as they happen, so managers see attendance for every branch live.</li>
+</ul>
+<p>For businesses with more than one location, cloud push is now the most practical choice, as we discuss in <a href="{{root}}blog/cloud-vs-on-premise-hr-payroll-software/">cloud vs on-premise software</a>.</p>
+
+<h2 id="software">Step 5: Software turns punches into attendance</h2>
+<p>A raw log only says "employee 1045 punched at 08:37". The <a href="{{root}}attendance-management-system/">attendance management system</a> gives that punch meaning by applying your rules:</p>
+<ul>
+ <li>Which shift the employee is on today, including night shifts that cross midnight</li>
+ <li>Whether 08:37 is within the grace period or counts as late</li>
+ <li>Whether the day is a working day, a weekly off, a public holiday or approved leave</li>
+ <li>How many hours were worked, and whether any of it is overtime</li>
+ <li>What to do with a missing punch — flag it for the supervisor rather than guess</li>
+</ul>
+<p>This is where most of the value is created. A business that only downloads logs into Excel still does most of the work by hand — see <a href="{{root}}blog/manual-attendance-register-vs-biometric-attendance/">the hidden costs of manual attendance</a>.</p>
+
+<h2 id="payroll">Step 6: From attendance to payroll</h2>
+<p>At month end, approved attendance flows into the <a href="{{root}}payroll-system-sri-lanka/">payroll system</a>: days worked, no-pay days, late deductions or short leave, overtime hours at the correct rate and attendance allowances. Payroll then calculates EPF, ETF and APIT and produces payslips and the bank file. Our <a href="{{root}}blog/overtime-calculation-sri-lanka/">overtime calculation guide</a> shows how those hours become rupees.</p>
+
+<h2 id="problems">Common problems and quick fixes</h2>
+<div class="table-wrap">
+ <table>
+  <thead><tr><th scope="col">Problem</th><th scope="col">Likely cause</th><th scope="col">Fix</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">One employee often rejected</th><td>Poor enrolment, worn or dry fingers</td><td>Re-enrol two fingers; try a different finger; consider face or card</td></tr>
+   <tr><th scope="row">Many employees rejected</th><td>Dirty or scratched sensor, direct sunlight</td><td>Clean with a soft dry cloth; shade the device</td></tr>
+   <tr><th scope="row">Wrong time on punches</th><td>Device clock drift</td><td>Enable automatic time sync with the software</td></tr>
+   <tr><th scope="row">Logs not reaching software</th><td>Network change, IP conflict, expired connection</td><td>Check cable/Wi-Fi and device IP; logs remain stored meanwhile</td></tr>
+   <tr><th scope="row">Machine off during power cuts</th><td>No backup power</td><td>Use a model with battery backup or connect to a UPS</td></tr>
+  </tbody>
+ </table>
+</div>
+
+<h2 id="when-not">When fingerprint is not the best choice</h2>
+<p>Fingerprint is the most affordable and widely used biometric, but it is not perfect for everyone. Workers whose hands are worn, cut, dusty or covered in chemicals — common in garment, construction, kitchens and agriculture — may struggle. In those workplaces a <a href="{{root}}face-recognition-attendance-system-sri-lanka/">face recognition attendance system</a> or a combined face-and-fingerprint terminal is more reliable. We compare the options in <a href="{{root}}blog/fingerprint-vs-face-recognition-attendance/">fingerprint vs face recognition</a>.</p>
+
+<h2 id="next">Next steps</h2>
+<p>Now that you know what happens behind the beep, choosing a system becomes much easier: pick a reliable sensor, enrol carefully, connect the device to good software and let attendance flow into payroll. Compare models and the current <a href="{{root}}fingerprint-machine-sri-lanka/#price-list">fingerprint machine price list</a>, read what the full system costs in our <a href="{{root}}blog/fingerprint-attendance-system-cost-sri-lanka/">cost breakdown</a>, or <a href="{{root}}contact/">book a free demo</a> to see logs turn into payroll live.</p>

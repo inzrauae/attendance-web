@@ -1,0 +1,127 @@
+<!--META
+{
+ "path": "attendance-management-system/",
+ "nav": "attendance",
+ "crumb": "Attendance Management System",
+ "priority": "0.9",
+ "title": "Attendance Management System Sri Lanka | Online & Biometric",
+ "description": "Online attendance management system for Sri Lanka. Connect fingerprint & face machines, track late, OT, leave and shifts in real time, and export to payroll.",
+ "faq": [
+  ["What is an attendance management system?", "An attendance management system records when employees start and finish work — using fingerprint machines, face recognition, cards or a mobile app — and automatically calculates working hours, late arrivals, early departures, overtime and absences for payroll."],
+  ["Is there a free online attendance management system?", "AttendanceSystem.lk offers a free demo and a free trial so you can test the online attendance management system with your own employees before you pay. After the trial, plans start from LKR 4,900 per month."],
+  ["How does a fingerprint based attendance system work?", "Each employee's fingerprint is enrolled once on a biometric machine. When they scan, the machine matches the print and records the time. The logs are sent to attendance software over LAN, Wi-Fi or the cloud, where shift rules calculate hours and overtime."],
+  ["Can I track attendance for staff working outside the office?", "Yes. Field staff can check in and out using the mobile app with GPS location and an optional selfie, and the records appear alongside fingerprint machine data."],
+  ["Can it manage multiple branches?", "Yes. Each branch can have its own devices and shifts, while head office sees consolidated real-time attendance and reports for all locations."]
+ ],
+ "schema": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "AttendanceSystem.lk Attendance Management System",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Web, Android, iOS",
+   "publisher": {"@id": "https://attendancesystem.lk/#org"},
+   "offers": {"@type": "Offer", "priceCurrency": "LKR", "price": "4900", "url": "https://attendancesystem.lk/pricing/"}
+  }
+ ],
+ "reading": ["blog/reduce-late-coming-and-absenteeism/", "blog/employee-attendance-sheet-excel/", "blog/overtime-calculation-sri-lanka/"]
+}
+-->
+<section class="page-hero">
+ <div class="container page-hero-grid">
+  <div>
+   {{crumbs}}
+   <h1>Attendance Management System for <span class="accent">Sri Lanka</span></h1>
+   <div class="answer"><strong>In short:</strong> an online attendance management system that connects your fingerprint and face machines, calculates late, overtime, leave and shifts in real time, and sends clean data to payroll — on cloud or on-premise.</div>
+   <p class="lead">Know exactly who is at work, across every branch, right now.</p>
+   <div class="hero-actions">
+    <a class="btn btn-primary" href="{{root}}contact/">Start Free Trial <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="btn btn-ghost" href="{{root}}fingerprint-machine-sri-lanka/">Fingerprint Machines</a>
+   </div>
+  </div>
+  <figure class="ui-stack" role="img" aria-label="Attendance management system dashboard: 214 present, 9 late, 12 on leave, 5 absent, 94.2% weekly attendance rate">
+   <div class="ui">
+    <div class="ui-bar"><i></i><i></i><i></i><span>Attendance · Today</span><em>Colombo HQ</em></div>
+    <div class="ui-body">
+     <div class="kpis">
+      <div><small>Present</small><b>214</b><span class="up">+6 today</span></div>
+      <div><small>Late</small><b>9</b><span class="warn">avg 7 min</span></div>
+      <div><small>On leave</small><b>12</b><span>4 pending</span></div>
+      <div><small>Absent</small><b>5</b><span>−2 today</span></div>
+     </div>
+     <div class="ui-row">
+      <div class="ui-panel"><div class="ph"><span>Attendance rate</span><b>94.2%</b></div>
+       <div class="bars"><i style="--h:84%"><s>Mon</s></i><i style="--h:91%"><s>Tue</s></i><i style="--h:88%"><s>Wed</s></i><i style="--h:95%"><s>Thu</s></i><i style="--h:79%"><s>Fri</s></i><i class="dim" style="--h:46%"><s>Sat</s></i></div>
+      </div>
+      <div class="ui-panel"><div class="donut"><b>86%<small>on time</small></b></div>
+       <ul class="legend"><li><i></i>On time</li><li><i class="l"></i>Late</li><li><i class="a"></i>Absent</li></ul>
+      </div>
+     </div>
+     <div class="ui-panel">
+      <div class="shift"><div><b>Morning</b> <small>06:00–14:00</small></div><em>88 / 90</em><div class="meter"><i style="--v:98%"></i></div></div>
+      <div class="shift"><div><b>General</b> <small>08:30–17:00</small></div><em>101 / 104</em><div class="meter"><i style="--v:97%"></i></div></div>
+      <div class="shift"><div><b>Night</b> <small>22:00–06:00</small></div><em>25 / 27</em><div class="meter"><i style="--v:92%"></i></div></div>
+     </div>
+    </div>
+   </div>
+   <div class="float-chip f-a"><span class="ic"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div>OT calculated<small>312.5 hours · November</small></div></div>
+  </figure>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="af-title">
+ <div class="container">
+  <div class="section-head"><span class="eyebrow">Features</span><h2 id="af-title">Attendance features that save hours every week</h2></div>
+  <div class="grid g3">
+   <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-fingerprint"/></svg></div><h3>Biometric attendance system</h3><p>Fingerprint, face, palm and card machines over LAN, Wi-Fi or cloud — no USB downloads.</p></article>
+   <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></div><h3>Late, early &amp; OT rules</h3><p>Grace periods, rounding, half-day and short-leave rules, normal and holiday OT rates.</p></article>
+   <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-sync"/></svg></div><h3>Shift management</h3><p>Fixed, rotating, night and flexible shifts with automatic shift detection.</p></article>
+   <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></div><h3>GPS mobile check-in</h3><p>Geo-fenced check-in with selfie for field staff, sales teams and remote workers.</p></article>
+   <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></div><h3>Leave &amp; holidays</h3><p>Leave applications, approvals and Sri Lankan public and Poya holidays built in.</p></article>
+   <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-chart"/></svg></div><h3>Live dashboard &amp; reports</h3><p>Present, absent, late and on-leave counts in real time. Daily, monthly and muster-roll reports.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="section section-dark" aria-labelledby="dep-title">
+ <div class="container split">
+  <div>
+   <span class="eyebrow">Deploy your way</span>
+   <h2 id="dep-title">Cloud attendance or on-premise — your choice</h2>
+   <p>Use the cloud version from any browser with automatic updates and backups, or install the attendance system on your own server when data must stay inside your company.</p>
+   <ul class="list-check" style="color:#e7ecf6">
+    <li>Cloud: no server, access from anywhere, monthly plan</li>
+    <li>On-premise: one-time licence, your own server and network</li>
+    <li>Both: same features, same mobile app, same support</li>
+   </ul>
+  </div>
+  <div class="grid g2">
+   <div class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-cloud"/></svg></div><h3>Cloud</h3><p>Monthly plan — request a quote</p></div>
+   <div class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-building"/></svg></div><h3>On-premise</h3><p>One-time licence — request a quote</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="why-title">
+ <div class="container prose">
+  <span class="eyebrow">Attendance and payroll system</span>
+  <h2 id="why-title" class="mt-0">Why Sri Lankan companies are moving away from manual attendance</h2>
+  <p>Manual attendance registers and punch cards are easy to manipulate and slow to process. HR teams typically spend several days every month checking sheets, calculating overtime and correcting payroll. An automated attendance management system removes that work:</p>
+  <ul>
+   <li><strong>No buddy punching</strong> — biometric verification ensures the real employee is present.</li>
+   <li><strong>Accurate overtime</strong> — OT is calculated from actual clock times and your approval rules.</li>
+   <li><strong>Faster payroll</strong> — attendance flows directly into the <a href="{{root}}payroll-system-sri-lanka/">payroll system</a>.</li>
+   <li><strong>Compliance</strong> — complete records for labour department and EPF inspections.</li>
+  </ul>
+ </div>
+</section>
+
+{{reading}}
+
+<section class="section section-alt" id="faq" aria-labelledby="faq-title">
+ <div class="container">
+  <div class="section-head"><span class="eyebrow">FAQ</span><h2 id="faq-title">Attendance management system FAQs</h2></div>
+  {{faq}}
+ </div>
+</section>
+
+{{cta}}

@@ -1,0 +1,40 @@
+<!--META
+{
+ "path": "blog/",
+ "nav": "blog",
+ "crumb": "Blog",
+ "priority": "0.8",
+ "title": "HR, Payroll & Attendance Blog Sri Lanka | AttendanceSystem.lk",
+ "description": "Practical articles for Sri Lankan employers on fingerprint machines, biometric attendance, payroll with EPF, ETF and APIT, HR systems, shifts and leave.",
+ "schema": [
+  {"@type": "Blog", "@id": "https://attendancesystem.lk/blog/#blog", "name": "AttendanceSystem.lk Blog", "url": "https://attendancesystem.lk/blog/", "inLanguage": "en-LK", "publisher": {"@id": "https://attendancesystem.lk/#org"}, "description": "Articles on attendance, HR and payroll for businesses in Sri Lanka."}
+ ]
+}
+-->
+<section class="page-hero">
+ <div class="container">
+  {{crumbs}}
+  <h1>HR, Payroll &amp; Attendance <span class="accent">Blog</span></h1>
+  <p class="lead">Practical, Sri Lanka-specific advice from the team that installs fingerprint machines and runs payroll systems for businesses across the island. For quick reference on rates and rules, see our <a href="{{root}}guides/" style="color:var(--orange-2)">HR &amp; payroll guides</a>.</p>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="all-posts">
+ <div class="container">
+  <div class="section-head"><span class="eyebrow">All articles</span><h2 id="all-posts">Latest articles</h2></div>
+  {{bloglist}}
+ </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="topics-title">
+ <div class="container">
+  <div class="section-head"><span class="eyebrow">Explore by topic</span><h2 id="topics-title">Solutions behind the articles</h2></div>
+  <div class="grid g3">
+   <a class="card card-link reveal" href="{{root}}fingerprint-machine-sri-lanka/"><div class="ico"><svg aria-hidden="true"><use href="#i-fingerprint"/></svg></div><h3>Fingerprint machines</h3><p>Price list, machine types and installation across Sri Lanka.</p><span class="more">View prices <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
+   <a class="card card-link reveal" href="{{root}}attendance-management-system/"><div class="ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></div><h3>Attendance management</h3><p>Real-time attendance, shifts, overtime and GPS mobile check-in.</p><span class="more">Explore features <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
+   <a class="card card-link reveal" href="{{root}}payroll-system-sri-lanka/"><div class="ico"><svg aria-hidden="true"><use href="#i-money"/></svg></div><h3>Payroll &amp; HR</h3><p>EPF, ETF and APIT payroll, payslips, bank files and HR records.</p><span class="more">See payroll <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
+  </div>
+ </div>
+</section>
+
+{{cta}}

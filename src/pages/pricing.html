@@ -1,0 +1,80 @@
+<!--META
+{
+ "path": "pricing/",
+ "nav": "pricing",
+ "crumb": "Pricing",
+ "priority": "0.85",
+ "title": "Pricing | Attendance, HR & Payroll System Sri Lanka",
+ "description": "Simple LKR pricing for attendance management, HR and payroll software in Sri Lanka. Cloud plans from LKR 4,900/month, on-premise licences and fingerprint machines.",
+ "faq": [
+  ["Is there a setup fee?", "Cloud plans include standard setup and data import. On-site installation of fingerprint machines and custom integrations are quoted separately."],
+  ["Can I change plans later?", "Yes. You can upgrade or downgrade at any time as your number of employees changes. Billing is adjusted from the next month."],
+  ["Do you offer a free trial?", "Yes. Every plan includes a free demo and a free trial so you can test attendance, leave and payroll with your own team."],
+  ["Are fingerprint machines included in the plan?", "Machines are purchased separately, from LKR 34,500 for a Hikvision fingerprint + card machine to LKR 65,500 for a face + fingerprint terminal. See all models in the <a href=\"{{root}}shop/\">shop</a>. Bundled discounts are available when you buy machines with an annual plan."]
+ ],
+ "schema": [
+  {
+   "@type": "OfferCatalog",
+   "name": "AttendanceSystem.lk plans",
+   "itemListElement": [
+    {"@type": "Offer", "name": "Starter", "price": "4900", "priceCurrency": "LKR", "description": "Up to 25 employees — attendance and leave", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "4900", "priceCurrency": "LKR", "unitText": "MONTH"}},
+    {"@type": "Offer", "name": "Business", "price": "9900", "priceCurrency": "LKR", "description": "Up to 100 employees — attendance, HR and payroll", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "9900", "priceCurrency": "LKR", "unitText": "MONTH"}},
+    {"@type": "Offer", "name": "Enterprise", "price": "19900", "priceCurrency": "LKR", "description": "100+ employees, multi-branch, on-premise option", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "19900", "priceCurrency": "LKR", "unitText": "MONTH"}}
+   ]
+  }
+ ],
+ "reading": ["blog/fingerprint-attendance-system-cost-sri-lanka/", "blog/payroll-for-small-business-sri-lanka/", "blog/payroll-system-features-sri-lanka/"]
+}
+-->
+<section class="page-hero has-media">
+ <div class="ph-media"><img src="{{root}}assets/img/attendance-system-sri-lanka-hero.webp" srcset="{{root}}assets/img/attendance-system-sri-lanka-hero-800.webp 800w, {{root}}assets/img/attendance-system-sri-lanka-hero.webp 1400w" sizes="(max-width:760px) 100vw, 60vw" width="1400" height="788" fetchpriority="high" alt="AttendanceSystem.lk attendance and payroll dashboard on a laptop with a fingerprint machine and mobile app — pricing in Sri Lankan rupees"></div>
+ <div class="container">
+  {{crumbs}}
+  <h1>Simple pricing in <span class="accent">Sri Lankan Rupees</span></h1>
+  <p class="lead">No hidden costs. Start with attendance and add HR and payroll whenever you're ready.</p>
+ </div>
+</section>
+
+<section class="section" aria-label="Plans">
+ <div class="container">
+  <div class="plans">
+   <article class="plan reveal">
+    <h2 style="font-size:1.4rem">Starter</h2>
+    <p class="muted">Small shops, clinics &amp; offices</p>
+    <div class="amount">LKR 4,900 <small>/ month</small></div>
+    <p class="muted">Up to 25 employees</p>
+    <ul><li>Fingerprint &amp; face device integration</li><li>Real-time attendance dashboard</li><li>Late, early &amp; OT calculation</li><li>Leave management</li><li>Excel &amp; PDF reports</li><li>Email support</li></ul>
+    <a class="btn btn-outline" href="{{root}}contact/?plan=starter">Start Free Trial</a>
+   </article>
+   <article class="plan featured reveal">
+    <span class="badge">Most popular</span>
+    <h2 style="font-size:1.4rem">Business</h2>
+    <p class="muted">Growing SMEs</p>
+    <div class="amount">LKR 9,900 <small>/ month</small></div>
+    <p class="muted">Up to 100 employees</p>
+    <ul><li>Everything in Starter</li><li>Payroll with EPF, ETF &amp; APIT</li><li>Payslips &amp; bank files</li><li>Shift &amp; roster management</li><li>Mobile app with GPS check-in</li><li>HR records &amp; documents</li><li>Phone &amp; WhatsApp support</li></ul>
+    <a class="btn btn-primary" href="{{root}}contact/?plan=business">Request a Demo</a>
+   </article>
+   <article class="plan reveal">
+    <h2 style="font-size:1.4rem">Enterprise</h2>
+    <p class="muted">Factories, hotels &amp; groups</p>
+    <div class="amount">LKR 19,900 <small>/ month+</small></div>
+    <p class="muted">100+ employees, multi-branch</p>
+    <ul><li>Everything in Business</li><li>Multi-company &amp; multi-branch</li><li>Access control integration</li><li>On-premise deployment option</li><li>Custom reports &amp; API</li><li>Dedicated account manager</li></ul>
+    <a class="btn btn-outline" href="{{root}}contact/?plan=enterprise">Talk to Sales</a>
+   </article>
+  </div>
+  <p class="center muted" style="margin-top:28px">Prices exclude VAT. Attendance machines from LKR 34,500 — <a href="{{root}}shop/" style="color:var(--orange);font-weight:700">see machine prices</a>.</p>
+ </div>
+</section>
+
+{{reading}}
+
+<section class="section section-alt" id="faq" aria-labelledby="faq-title">
+ <div class="container">
+  <div class="section-head"><span class="eyebrow">FAQ</span><h2 id="faq-title">Pricing FAQs</h2></div>
+  {{faq}}
+ </div>
+</section>
+
+{{cta}}

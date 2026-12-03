@@ -1,0 +1,48 @@
+{
+ "name": "AttendanceSystem.lk — Attendance, HR & Payroll",
+ "short_name": "AttendanceSystem",
+ "description": "Fingerprint machines, attendance, HR and payroll for Sri Lankan businesses.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#060b16",
+ "theme_color": "#060b16",
+ "icons": [
+  {
+   "src": "/assets/img/app-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/img/app-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/img/app-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/assets/img/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Fingerprint machine prices",
+   "url": "/fingerprint-machine-sri-lanka/#price-list"
+  },
+  {
+   "name": "Request a free demo",
+   "url": "/contact/"
+  },
+  {
+   "name": "Pricing",
+   "url": "/pricing/"
+  }
+ ]
+}

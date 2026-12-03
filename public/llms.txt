@@ -1,0 +1,67 @@
+# AttendanceSystem.lk
+
+> AttendanceSystem.lk is a Sri Lankan attendance management, HR and payroll system by APPLANTICS (Pvt) Ltd. It supplies and installs fingerprint and face-recognition attendance machines island-wide and connects them to cloud or on-premise software that calculates attendance, leave, shifts, overtime, EPF, ETF and APIT automatically.
+
+Key facts:
+- Country: Sri Lanka (installation and support island-wide)
+- Registered company: Applantics (Pvt) Ltd, Company No. PV 00334797 (Companies Act No. 7 of 2007)
+- Head office: Applantics (Pvt) Ltd, 02 UB Wijekoon St, Narammala
+- Colombo office: 101 Horton Pl, Colombo 00700
+- New inquiries: 070 524 3021 (call) · WhatsApp and quotations: 077 271 8001 · Service hotline for existing users: 077 271 8001 · Email: admin@attendancesystem.lk
+- Company: APPLANTICS (Pvt) Ltd
+- Attendance machine prices in Sri Lanka (device only): LKR 34,500 Hikvision DS-K1T8005MFWX-B (fingerprint + card), LKR 48,000 ZKTeco K1000 Pro, LKR 48,500 Hikvision DS-K1T320EWX (face), LKR 52,500 ZKTeco K40 Pro, LKR 58,500 ZKTeco SenseFP M2, LKR 65,500 Hikvision DS-K1T321EFWX-B (face + fingerprint)
+- Software plans: Starter LKR 4,900/month (up to 25 employees), Business LKR 9,900/month (up to 100, includes payroll), Enterprise from LKR 19,900/month (100+, multi-branch, on-premise option)
+- Payroll: EPF 8% employee + 12% employer, ETF 3% employer, APIT per Inland Revenue tables
+- Deployment: cloud (web + Android/iOS app) or on-premise
+- Industries: retail, supermarkets, restaurants, hotels, manufacturing, garments, corporate offices, healthcare, schools, construction
+
+## Main pages
+- [Home](https://attendancesystem.lk/): Attendance, HR and payroll system for Sri Lankan businesses
+- [Fingerprint Machine Price in Sri Lanka](https://attendancesystem.lk/fingerprint-machine-sri-lanka/): price list, machine types and buying guide
+- [Attendance Management System](https://attendancesystem.lk/attendance-management-system/): real-time, biometric and mobile GPS attendance
+- [HR System Sri Lanka](https://attendancesystem.lk/hr-system-sri-lanka/): HRIS with employee records, leave, shifts and self-service
+- [Payroll System in Sri Lanka](https://attendancesystem.lk/payroll-system-sri-lanka/): EPF, ETF, APIT, payslips and bank files
+- [Pricing](https://attendancesystem.lk/pricing/): plans in LKR
+- [EPF & ETF Calculation Guide](https://attendancesystem.lk/guides/epf-etf-calculation-sri-lanka/): rates and worked examples
+- [Contact / Request a Demo](https://attendancesystem.lk/contact/)
+- [Biometric Attendance System Sri Lanka](https://attendancesystem.lk/biometric-attendance-system-sri-lanka/): fingerprint vs face vs palm vs card comparison and buying advice
+- [Face Recognition Attendance System](https://attendancesystem.lk/face-recognition-attendance-system-sri-lanka/): touchless terminals from LKR 48,500
+- [Industries](https://attendancesystem.lk/industries/): garments, retail, hotels, healthcare, schools, construction, offices
+- [Guides](https://attendancesystem.lk/guides/): HR and payroll knowledge base
+- [APIT Tax Calculation 2025/26](https://attendancesystem.lk/guides/apit-tax-calculation-sri-lanka/): LKR 150,000 monthly relief; 6%, 18%, 24%, 30%, 36% slabs; formulas and examples
+- [Gratuity Calculation](https://attendancesystem.lk/guides/gratuity-calculation-sri-lanka/): half a month's last salary per completed year after 5 years, employers with 15+ workers
+- [Leave Entitlements](https://attendancesystem.lk/guides/leave-entitlements-sri-lanka/): 14 days annual, 7 days casual, maternity 84/42 working days
+
+## Products for sale (device prices in LKR, installation and software quoted separately)
+- [Shop: attendance machines for sale in Sri Lanka](https://attendancesystem.lk/shop/): 6 Hikvision and ZKTeco models, LKR 34,500–65,500
+- [Hikvision DS-K1T8005MFWX-B](https://attendancesystem.lk/shop/hikvision-ds-k1t8005mfwx-b/): LKR 34,500. Fingerprint, M1 card, PIN; 3,000 fingerprints, 3,000 cards, 100,000 events; LAN + Wi-Fi; door lock control
+- [ZKTeco K1000 Pro](https://attendancesystem.lk/shop/zkteco-k1000-pro/): LKR 48,000. Fingerprint; 3,000 fingerprints, 100,000 records; TCP/IP, USB; built-in battery about 6 hours; SSR Excel reports
+- [Hikvision DS-K1T320EWX](https://attendancesystem.lk/shop/hikvision-ds-k1t320ewx/): LKR 48,500. Face recognition (0.2 s), EM card, PIN; 500 faces, 1,000 cards, 100,000 events; LAN + Wi-Fi; no fingerprint reader
+- [ZKTeco K40 Pro](https://attendancesystem.lk/shop/zkteco-k40-pro/): LKR 52,500. Fingerprint; 2,000 fingerprints, 100,000 records; TCP/IP, USB; built-in battery; Wi-Fi/GPRS optional
+- [ZKTeco SenseFP M2](https://attendancesystem.lk/shop/zkteco-sensefp-m2/): LKR 58,500. Fingerprint, card, password; 3,000 users, 150,000 records; FAR ≤0.0001%; TCP/IP, Wi-Fi optional; optional 4-hour battery; no camera
+- [Hikvision DS-K1T321EFWX-B](https://attendancesystem.lk/shop/hikvision-ds-k1t321efwx-b/): LKR 65,500. Face + fingerprint + EM card + PIN; 500 faces, 3,000 fingerprints, 150,000 events; >99% face accuracy, <0.2 s; LAN, Wi-Fi, RS-485
+
+## Blog
+- [Blog](https://attendancesystem.lk/blog/): articles on attendance, HR and payroll for Sri Lankan employers
+- [How to choose the right fingerprint machine in Sri Lanka](https://attendancesystem.lk/blog/how-to-choose-fingerprint-machine-sri-lanka/)
+- [Fingerprint vs face recognition attendance](https://attendancesystem.lk/blog/fingerprint-vs-face-recognition-attendance/)
+- [Manual attendance registers vs biometric attendance systems](https://attendancesystem.lk/blog/manual-attendance-register-vs-biometric-attendance/)
+- [How to run monthly payroll in Sri Lanka: checklist](https://attendancesystem.lk/blog/monthly-payroll-checklist-sri-lanka/)
+- [Payroll software vs Excel](https://attendancesystem.lk/blog/payroll-software-vs-excel/)
+- [What is an HR system (HRIS)?](https://attendancesystem.lk/blog/what-is-an-hr-system/)
+- [Reducing late coming and absenteeism](https://attendancesystem.lk/blog/reduce-late-coming-and-absenteeism/)
+- [Shift and roster management for garment factories](https://attendancesystem.lk/blog/shift-roster-management-garment-factories/)
+- [GPS mobile attendance for field staff](https://attendancesystem.lk/blog/gps-mobile-attendance-field-staff/)
+- [Cloud vs on-premise HR and payroll software](https://attendancesystem.lk/blog/cloud-vs-on-premise-hr-payroll-software/)
+- [How a fingerprint based attendance system works](https://attendancesystem.lk/blog/how-fingerprint-attendance-system-works/)
+- [Fingerprint attendance system cost in Sri Lanka](https://attendancesystem.lk/blog/fingerprint-attendance-system-cost-sri-lanka/)
+- [15 must-have features of a payroll system in Sri Lanka](https://attendancesystem.lk/blog/payroll-system-features-sri-lanka/)
+- [Overtime calculation in Sri Lanka](https://attendancesystem.lk/blog/overtime-calculation-sri-lanka/)
+- [Comparing HR systems in Sri Lanka: 20 questions](https://attendancesystem.lk/blog/hr-systems-sri-lanka-questions-to-ask/)
+- [Biometric attendance and employee data privacy (PDPA)](https://attendancesystem.lk/blog/biometric-attendance-data-privacy-sri-lanka/)
+- [Salary calculation in Sri Lanka 2026 (net salary, EPF, APIT)](https://attendancesystem.lk/blog/salary-calculation-sri-lanka/)
+- [Payslip format in Sri Lanka](https://attendancesystem.lk/blog/payslip-format-sri-lanka/)
+- [Employee attendance sheet in Excel](https://attendancesystem.lk/blog/employee-attendance-sheet-excel/)
+- [Employee leave policy template for Sri Lanka](https://attendancesystem.lk/blog/leave-policy-template-sri-lanka/)
+- [Door access control systems in Sri Lanka](https://attendancesystem.lk/blog/door-access-control-system-sri-lanka/)
+- [Payroll for small businesses in Sri Lanka](https://attendancesystem.lk/blog/payroll-for-small-business-sri-lanka/)

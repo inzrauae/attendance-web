@@ -1,0 +1,192 @@
+<!--META
+{
+  "path": "blog/employee-attendance-sheet-excel/",
+  "nav": "blog",
+  "crumbs": [
+    [
+      "Blog",
+      "blog/"
+    ],
+    [
+      "Employee Attendance Sheet (Excel)",
+      "blog/employee-attendance-sheet-excel/"
+    ]
+  ],
+  "priority": "0.7",
+  "title": "Employee Attendance Sheet in Excel: Format, Formulas & When to Switch to a System",
+  "description": "How to build a monthly employee attendance sheet in Excel with the right columns and formulas for present, absent, leave, late and overtime — plus its limits and when to move to an attendance system.",
+  "h1": "Employee Attendance Sheet in Excel: Format, Formulas and When It's Time to Switch",
+  "blog": {
+    "date": "2026-12-03",
+    "order": 19,
+    "category": "Attendance Management",
+    "icon": "i-calendar",
+    "tags": [
+      "attendance",
+      "cost",
+      "payroll",
+      "leave"
+    ],
+    "keywords": [
+      "employee attendance sheet in excel",
+      "employee attendance sheet format",
+      "attendance register",
+      "attendance management system"
+    ],
+    "excerpt": "A practical attendance sheet layout with ready-to-use formulas — and an honest look at when Excel stops being enough.",
+    "takeaways": [
+      "A good monthly sheet has one row per employee, one column per day and summary columns for present, absent, leave, late and overtime.",
+      "Simple formulas such as COUNTIF and time differences calculate totals, but someone still has to type the marks every day.",
+      "Excel cannot verify who was actually present, and errors multiply with headcount, shifts and branches.",
+      "Once you have more than about 15–20 employees, shifts or overtime, an attendance system with a fingerprint machine pays for itself."
+    ],
+    "sources": [
+      [
+        "Microsoft Support — COUNTIF function",
+        "https://support.microsoft.com/office/countif-function-e0de10c6-f885-4e71-abb4-1f464816df34"
+      ],
+      [
+        "Department of Labour, Sri Lanka",
+        "https://www.labourdept.gov.lk/"
+      ]
+    ],
+    "image": "assets/img/blog-attendance-sheet-excel.webp",
+    "image_alt": "Office administrator reviewing an attendance spreadsheet beside a paper register",
+    "image_w": 1672,
+    "image_h": 941
+  },
+  "faq": [
+    [
+      "How do I make an employee attendance sheet in Excel?",
+      "Create one row per employee and one column for each day of the month. Use codes such as P for present, A for absent, L for leave and H for holiday. Add summary columns that count each code with COUNTIF, and separate in/out time columns if you need hours and overtime."
+    ],
+    [
+      "What is the formula to count present days in Excel?",
+      "Use =COUNTIF(range,\"P\") where range covers the day columns for that employee, for example =COUNTIF(D5:AH5,\"P\"). Repeat with \"A\", \"L\" and other codes for the other totals."
+    ],
+    [
+      "How do I calculate working hours in Excel?",
+      "Enter in and out times in time format and use =(Out-In)*24 to get hours as a number. For shifts that cross midnight use =MOD(Out-In,1)*24."
+    ],
+    [
+      "When should a business stop using an attendance sheet?",
+      "When you have more than about 15 to 20 employees, pay overtime, run shifts or more than one location, or spend more than a few hours a month checking sheets, an attendance system with a fingerprint or face machine is usually cheaper and far more accurate."
+    ]
+  ],
+  "ogimage": "assets/img/blog-attendance-sheet-excel.webp"
+}
+-->
+<p>For many Sri Lankan businesses, attendance starts with a register book or an Excel sheet. It costs nothing, everyone understands it and for a small team it can work. Done well, a spreadsheet gives you monthly totals for payroll and a basic record for inspections.</p>
+<p>This guide shows you how to build a solid monthly employee attendance sheet in Excel — the layout, the codes and the formulas — and then looks honestly at its limits, so you know when it is time to move to an <a href="{{root}}attendance-management-system/">attendance management system</a>.</p>
+
+<h2 id="layout">The recommended layout</h2>
+<p>Use one worksheet per month, with one row per employee:</p>
+<div class="table-wrap">
+ <table>
+  <thead><tr><th scope="col">Column</th><th scope="col">Content</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">A</th><td>Employee number</td></tr>
+   <tr><th scope="row">B</th><td>Employee name</td></tr>
+   <tr><th scope="row">C</th><td>Department or shift</td></tr>
+   <tr><th scope="row">D – AH</th><td>Day 1 to day 31 — one attendance code per day</td></tr>
+   <tr><th scope="row">AI onwards</th><td>Totals: present, absent, leave, half days, holidays, late count, overtime hours</td></tr>
+  </tbody>
+ </table>
+</div>
+<p>Put the dates in row 4 and the day names in row 3 (using =TEXT(D4,"ddd")) so weekends and Poya days are easy to see. Freeze the first three columns and the header rows so names stay visible as you scroll.</p>
+
+<h2 id="codes">Use simple attendance codes</h2>
+<div class="table-wrap">
+ <table style="min-width:0">
+  <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">P</th><td>Present</td></tr>
+   <tr><th scope="row">A</th><td>Absent (unauthorised / no-pay)</td></tr>
+   <tr><th scope="row">AL / CL / ML</th><td>Annual, casual, medical leave</td></tr>
+   <tr><th scope="row">HD</th><td>Half day</td></tr>
+   <tr><th scope="row">H</th><td>Public, bank or Poya holiday</td></tr>
+   <tr><th scope="row">WO</th><td>Weekly off</td></tr>
+   <tr><th scope="row">LT</th><td>Present but late</td></tr>
+  </tbody>
+ </table>
+</div>
+<p>Add a <strong>data validation</strong> drop-down list (Data → Data Validation → List) to the day cells so only these codes can be entered. This alone removes a lot of typing errors. Leave types should match your policy and the <a href="{{root}}guides/leave-entitlements-sri-lanka/">leave entitlements</a> that apply to your employees.</p>
+
+<h2 id="formulas">Formulas for the totals</h2>
+<p>Assuming row 5 is the first employee and days are in D5:AH5:</p>
+<div class="table-wrap">
+ <table>
+  <thead><tr><th scope="col">Total</th><th scope="col">Formula</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">Days present (incl. late)</th><td>=COUNTIF(D5:AH5,"P")+COUNTIF(D5:AH5,"LT")</td></tr>
+   <tr><th scope="row">Absent / no-pay days</th><td>=COUNTIF(D5:AH5,"A")</td></tr>
+   <tr><th scope="row">Leave days</th><td>=COUNTIF(D5:AH5,"AL")+COUNTIF(D5:AH5,"CL")+COUNTIF(D5:AH5,"ML")</td></tr>
+   <tr><th scope="row">Half days</th><td>=COUNTIF(D5:AH5,"HD")</td></tr>
+   <tr><th scope="row">Late arrivals</th><td>=COUNTIF(D5:AH5,"LT")</td></tr>
+   <tr><th scope="row">Paid days</th><td>=Present + Leave + Holidays + Weekly offs + (Half days × 0.5)</td></tr>
+  </tbody>
+ </table>
+</div>
+<p>Add <strong>conditional formatting</strong> to colour "A" red, leave codes blue and holidays grey, so problems stand out at a glance.</p>
+
+<h2 id="hours">Recording hours and overtime</h2>
+<p>If you pay overtime, codes are not enough — you need in and out times. Use a separate sheet with one row per employee per day:</p>
+<ul>
+ <li><strong>Hours worked:</strong> =(Out−In)*24, with cells formatted as time.</li>
+ <li><strong>Night shifts crossing midnight:</strong> =MOD(Out−In,1)*24.</li>
+ <li><strong>Overtime:</strong> =MAX(0, HoursWorked − 9) for a 9-hour shift including break, adjusted to your policy.</li>
+ <li><strong>Late minutes:</strong> =MAX(0,(In−ShiftStart)*1440).</li>
+</ul>
+<p>Overtime must then be multiplied by the correct rate — explained in our <a href="{{root}}blog/overtime-calculation-sri-lanka/">overtime calculation guide</a>.</p>
+
+<h2 id="tips">Tips to keep the sheet reliable</h2>
+<ul>
+ <li>Lock formula cells and protect the sheet so only day cells can be edited.</li>
+ <li>Have the supervisor mark attendance daily, not from memory at month end.</li>
+ <li>Keep a copy of each month's final sheet as a read-only file.</li>
+ <li>Reconcile leave codes with approved leave forms before payroll.</li>
+ <li>Use one master template for all branches so totals can be combined.</li>
+</ul>
+
+<h2 id="register">Paper register vs Excel sheet</h2>
+<p>Some businesses still use a bound attendance register where employees sign in and out. Compared with a register, an Excel sheet is easier to total and to share with payroll, but it is usually filled in by a supervisor rather than the employee, so it records what the supervisor believes happened. A register at least carries the employee's own signature and time; a spreadsheet carries neither. If you rely on Excel, keep the supervisor's daily entries as close to real time as possible and keep a signed monthly summary for each department.</p>
+<h2 id="example">A worked example</h2>
+<p>Suppose November has 22 working days, two weekly offs per week and one Poya holiday. An employee's row shows 18 × P, 1 × LT, 1 × CL, 1 × A and 1 × HD. The totals are: present 19 (18 P plus 1 LT), leave 1, absent 1, half day 1 and late 1. Paid days = 19 + 1 + 0.5 + holidays and weekly offs, and the single "A" becomes a no-pay day in payroll. Our <a href="{{root}}blog/salary-calculation-sri-lanka/">salary calculation guide</a> shows how that no-pay day affects net salary and EPF.</p>
+
+<h2 id="limits">The limits of an Excel attendance sheet</h2>
+<p>Even a carefully built sheet has weaknesses that no formula can fix:</p>
+<ol>
+ <li><strong>It cannot prove who was present.</strong> Anyone can type "P". Proxy attendance and rounded times go unnoticed — see <a href="{{root}}blog/manual-attendance-register-vs-biometric-attendance/">the hidden costs of manual attendance</a>.</li>
+ <li><strong>It depends on daily discipline.</strong> Missed days are filled in later from memory.</li>
+ <li><strong>Hours are typed by hand.</strong> Every in and out time is a chance for an error, and overtime errors usually cost the employer.</li>
+ <li><strong>No audit trail.</strong> You cannot see who changed a cell or when.</li>
+ <li><strong>It does not scale.</strong> Shifts, rosters, several branches and hundreds of employees turn the sheet into a full-time job.</li>
+ <li><strong>Payroll still needs re-typing.</strong> Totals must be copied into payroll, adding one more step for errors.</li>
+</ol>
+
+<h2 id="when-switch">When to switch to an attendance system</h2>
+<p>Consider moving on if any of these apply:</p>
+<ul>
+ <li>More than about 15–20 employees</li>
+ <li>Overtime paid every month</li>
+ <li>Shifts, night work or rotating rosters</li>
+ <li>More than one location</li>
+ <li>Disputes about late arrival, overtime or no-pay</li>
+ <li>More than a few hours each month spent checking and totalling sheets</li>
+</ul>
+<p>An attendance system replaces typed codes with real punches from a <a href="{{root}}fingerprint-machine-sri-lanka/">fingerprint machine</a> or face terminal. It applies shift, grace period, leave and overtime rules automatically, shows live attendance for every branch and sends approved totals straight to the <a href="{{root}}payroll-system-sri-lanka/">payroll system</a>. Field staff can mark attendance on a mobile app with GPS.</p>
+
+<h2 id="cost">What does switching cost?</h2>
+<p>Fingerprint machines start at LKR 34,500 and cloud attendance plans at LKR 4,900 a month for up to 25 employees. See the full breakdown in our <a href="{{root}}blog/fingerprint-attendance-system-cost-sri-lanka/">fingerprint attendance system cost guide</a> and compare it with the hours your team spends on the sheet each month.</p>
+
+<h2 id="migrate">Moving from Excel without disruption</h2>
+<ol>
+ <li>Import your employee list from the sheet.</li>
+ <li>Set up shifts, leave types and holidays to match your codes.</li>
+ <li>Install the machine and enrol employees.</li>
+ <li>Run the system and the sheet side by side for one month.</li>
+ <li>Compare totals, fix differences and retire the sheet.</li>
+</ol>
+
+<h2 id="next">Next steps</h2>
+<p>If you have a small team, use the layout and formulas above to make your sheet as reliable as possible. If the sheet is already causing disputes or late payroll, <a href="{{root}}contact/">book a free demo</a> to see the same month calculated automatically from real punches, or read <a href="{{root}}blog/how-fingerprint-attendance-system-works/">how a fingerprint attendance system works</a>.</p>

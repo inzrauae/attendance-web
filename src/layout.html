@@ -35,13 +35,16 @@
 <link rel="icon" href="{{root}}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{root}}assets/img/app-icon-180.png">
 <link rel="manifest" href="{{root}}site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://chat.applantics.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
 {{preload}}
 <link rel="stylesheet" href="{{root}}assets/css/style.css">
 <link rel="stylesheet" href="{{root}}assets/css/flight.css">
+<link rel="modulepreload" href="{{root}}assets/js/flight.js" fetchpriority="low">
+<link rel="modulepreload" href="{{root}}assets/js/vendor/three-0.187.0/three.module.min.js" fetchpriority="low">
+<link rel="modulepreload" href="{{root}}assets/js/vendor/three-0.187.0/three.core.min.js" fetchpriority="low">
+<link rel="modulepreload" href="{{root}}assets/js/office.js" fetchpriority="low">
+<link rel="preload" href="{{root}}assets/img/flight/poster-{{route}}.webp?v={{posterv}}" as="image" type="image/webp" media="not all and (max-aspect-ratio:20/23)">
+<link rel="preload" href="{{root}}assets/img/flight/poster-{{route}}-tall.webp?v={{posterv}}" as="image" type="image/webp" media="(max-aspect-ratio:20/23)">
 <script type="application/ld+json">
 {{jsonld}}
 </script>

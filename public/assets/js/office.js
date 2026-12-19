@@ -325,7 +325,9 @@ export function* steps() {
 }
 /* all at once (the bake), or a little at a time so the page never freezes */
 export const plan = () => { const g = steps(); let r; do r = g.next(); while (!r.done); return r.value; };
-export const sliced = async (g, pause, ms = 8) => { let t = performance.now(), r; while (!(r = g.next()).done) if (performance.now() - t > ms) { await pause(); t = performance.now(); } return r.value; };
+/* how long one slice may run before the page gets its turn; the flight shortens it while the user is already scrolling */
+export const BUDGET = { ms: 8 };
+export const sliced = async (g, pause, ms = BUDGET.ms) => { let t = performance.now(), r; while (!(r = g.next()).done) if (performance.now() - t > ms) { await pause(); t = performance.now(); } return r.value; };
 
 /* dusk sky, the same one flight.js draws and the bake lights the forecourt with */
 export const SKY = `vec3 dusk(vec3 d){ float h=max(abs(d.y),0.); vec3 c=mix(vec3(.40,.70,.70),vec3(.075,.31,.355),smoothstep(0.,.2,h)); c=mix(c,vec3(.010,.066,.085),smoothstep(.1,.7,h));
@@ -410,9 +412,12 @@ const ROOMS = (o) => new THREE.ShaderMaterial({ uniforms: { uEnv: o.env, uHaze: 
     ${o.mirror ? "" : "vec3 R=reflect(D,vec3(0.,0.,1.)); float fr=.06+.94*pow(1.-clamp(-D.z,0.,1.),5.); c=c*(1.-fr)*vec3(.82,.95,.96)+textureLod(uEnv,R,.6).rgb*fr*1.1;"} c=haze(c,length(V)); gl_FragColor=vec4(c,1.); }` });
 
 /* builds the meshes. Returns { in, out, floorless mirrors, uniforms, capture() } */
-export async function office(renderer, q, base, time, pause = async () => {}) {
-  const v = new URL(import.meta.url).search, pic = (n) => new THREE.ImageLoader().loadAsync(base + n + ".webp" + v), [pc, pi, po] = await Promise.all(["office-corners", "office-light-in", "office-light-out"].map(pic));
+/* the three baked pictures; flight.js asks for them the moment the page starts and hands the promises to office() */
+export const bake = (base) => { const v = new URL(import.meta.url).search; return ["office-corners", "office-light-in", "office-light-out"].map((n) => new THREE.ImageLoader().loadAsync(base + n + ".webp" + v)); };
+/* the plan is worked out first, while the pictures and the fonts are still on their way (ready: a promise for the fonts) */
+export async function office(renderer, q, base, time, pause = async () => {}, pre = null, ready = null) {
   const k = await sliced(steps(), pause); await pause(); k.pack(1024); await pause();
+  const [pc, pi, po] = await Promise.all(pre || bake(base)); await ready;
   const cv = document.createElement("canvas"); cv.width = pc.width; cv.height = pc.height; const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(pc, 0, 0); const dots = cx.getImageData(0, 0, pc.width, pc.height).data;
   const tex = (im) => { const t = new THREE.Texture(im); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }, light = { in: tex(pi), out: tex(po) };
   const maps = {}, n = q.low ? 256 : 512; for (const key of new Set(Object.values(MATS).map((m) => m.map).filter(Boolean))) { maps[key] = key === "screen" ? screens() : key === "view" ? outlook() : pattern(key, n); await pause(); }

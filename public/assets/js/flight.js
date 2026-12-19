@@ -11,7 +11,7 @@
    1 unit = 1 metre at the office. The island is built around Narammala as the origin, so the
    deepest zooms keep full numeric precision. The page copy is never touched. */
 import * as THREE from "./vendor/three-0.187.0/three.module.min.js";
-import { office as buildOffice, sliced, SKY } from "./office.js?v=3a7e54b4f6";          // raise this number whenever office.js changes
+import { office as buildOffice, bake, BUDGET, sliced, SKY } from "./office.js?v=a3f21b24de";          // raise this number whenever office.js changes
 
 /* ------------------------------------------------------------------ helpers */
 const { Vector3, Color, Group, Mesh } = THREE;
@@ -33,9 +33,11 @@ const FONT = { d: '"Bricolage Grotesque","Segoe UI",system-ui,sans-serif', t: 'G
 const VIEW = { dim: 0, side: 0, cap: null };                     // how far the world has stepped back behind page content; 1 = a page heading is on screen
 export const G = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uNear: { value: 1 } };
 const ASSETS = new URL("../img/flight/", import.meta.url).href;
+/* the pictures and data the flight loads; the page head asks for the same names early, so keep them identical there */
+export const FILES = { terrain: "terrain.webp?v=6d9749536e", map: "map.json?v=b8ed74ccad", print: "print.webp?v=81f5e5d8f9", logos: "wall-logos.webp?v=1a46c703ec" };
 /* the fingerprint: grown by tools/office-bake/print.js, nobody's real print */
 export const ART = { img: null, tex: null };
-export const loadArt = async () => { if (ART.img) return; ART.img = await new THREE.ImageLoader().loadAsync(ASSETS + "print.webp"); const t = ART.tex = new THREE.Texture(ART.img); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; };
+export const loadArt = async () => { if (ART.img) return; ART.img = await new THREE.ImageLoader().loadAsync(ASSETS + FILES.print); const t = ART.tex = new THREE.Texture(ART.img); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; };
 
 /* Lettering is drawn last, on its own layer, at the screen's full resolution and outside the glow:
    it stays sharp while the camera moves, whatever resolution the scene behind it is drawn at. */
@@ -189,12 +191,9 @@ const ROADS = "Colombo-Negombo,Negombo-Dankotuwa,Dankotuwa-Chilaw,Chilaw-Puttala
 const GRID = `float gl1(vec2 p,float c){ vec2 q=p/c,w=fwidth(q),g=abs(fract(q-.5)-.5)/max(w,1e-6); return (1.-min(min(g.x,g.y),1.))*(1.-smoothstep(.12,.45,max(w.x,w.y))); }
 float gridAll(vec2 p){ return gl1(p,4000.)*.5+gl1(p,800.)*.34+gl1(p,160.)*.24+gl1(p,32.)*.2; }`;
 
-async function island(q, renderer) {
-  const base = ASSETS;
-  const [img, data] = await Promise.all([
-    new THREE.ImageLoader().loadAsync(base + "terrain.webp"),
-    fetch(base + "map.json").then((r) => r.json())
-  ]);
+const islandData = () => Promise.all([new THREE.ImageLoader().loadAsync(ASSETS + FILES.terrain), fetch(ASSETS + FILES.map).then((r) => r.json())]);
+async function island(q, renderer, pre) {
+  const [img, data] = await (pre || islandData());
   const g = new Group(), tex = new THREE.Texture(img);
   tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = false; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
   /* CPU copy, so roads and cities sit on the hills */
@@ -615,8 +614,8 @@ function printWall(w, h, slim) {
   m.renderOrder = 3; m.u = u; return m;
 }
 
-async function office(env, q, logos, renderer, breathe) {
-  const g = new Group(), of = await buildOffice(renderer, q, ASSETS, G.uTime, breathe), Z0 = 8, Z1 = -9; g.add(of.root); g.U = of.U; g.kit = of; of.U.k.value = 1.2;
+async function office(env, q, logo, renderer, breathe, pre, fonts, art) {
+  const g = new Group(), of = await buildOffice(renderer, q, ASSETS, G.uTime, breathe, pre, fonts), logos = (await art, await logo), Z0 = 8, Z1 = -9; g.add(of.root); g.U = of.U; g.kit = of; of.U.k.value = 1.2;
   const soft = lit(PAL.cyan, 1.5);
   /* company wall: the real logos on lit plates, with clean lettering */
   const signC = sheet(2048, 1054, (x) => {
@@ -829,33 +828,52 @@ export function film(renderer, q) {
 /* ================================================================== 7. THE FLIGHT */
 async function start(el) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, root = document.documentElement, coarse = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
-  const canvas = document.createElement("canvas");
+  const canvas = document.createElement("canvas"), home = document.querySelector(".fly"), everything = el.dataset.all !== undefined;
+  /* which parts of the world this page can ever show: its stretch of the flight decides (the home page, and the picture tools, build it all) */
+  const span = ROUTES[el.dataset.route] || ROUTES.default, lo = everything ? 0 : calm ? (home ? 0 : span[0]) : Math.min(span[0], span[1]), hi = everything ? 1 : calm ? lo : Math.max(span[0], span[1]);
+  const need = { isl: lo < 0.262 || hi >= CUT, off: lo < 0.484 && hi > 0.085, dat: hi > 0.4 && lo < CUT, stars: lo < 0.16 || hi >= CUT };
+  /* everything this page needs is asked for the moment it starts, all at once, while the graphics chip wakes up */
+  const early = {}, fonts = Promise.race([Promise.all(["700 40px \"Bricolage Grotesque\"", "600 40px Geist"].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
+  if (need.isl) early.isl = islandData();
+  if (need.off) { early.art = loadArt().catch(() => {}); early.logos = new THREE.ImageLoader().loadAsync(ASSETS + FILES.logos).catch(() => null); early.bake = bake(ASSETS); }
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }); } catch (e) { root.classList.add("flight-off"); return; }
   root.classList.add("flight-on");
   const gl = renderer.getContext(), dbg = gl.getExtension("WEBGL_debug_renderer_info"), card = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
   const soft = el.dataset.q ? el.dataset.q === "soft" : /basic render|swiftshader|llvmpipe|software/i.test(card);   // no working graphics chip: the processor draws
-  const home = document.querySelector(".fly"), q = { soft, low: soft || coarse || (navigator.hardwareConcurrency || 8) < 4, tall: innerHeight > innerWidth * 1.15 };
+  const q = { soft, low: soft || coarse || (navigator.hardwareConcurrency || 8) < 4, tall: innerHeight > innerWidth * 1.15 };
   /* most dots on the screen (lettering, final picture), and most dots the scene itself is drawn with */
   if (soft) root.classList.add("flight-soft");
   q.screen = soft ? 2.1e6 : q.low ? 2.6e6 : 4.2e6; q.budget = soft ? 0.5e6 : q.low ? 1.5e6 : 2.4e6;
   renderer.setClearColor(PAL.abyss, 1); renderer.info.autoReset = true; FX.slim = soft;
-  await Promise.race([Promise.all(["700 40px \"Bricolage Grotesque\"", "600 40px Geist"].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
-
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 1, 1e5), post = film(renderer, q), env = envMap(renderer);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 1, 1e5), post = film(renderer, q), env = need.off ? envMap(renderer) : null;
   const bell = new MessageChannel(), wait = [], breathe = () => new Promise((r) => { wait.push(r); bell.port2.postMessage(0); }); bell.port1.onmessage = () => wait.shift()();      // build in slices so the page stays responsive
-  await loadArt().catch(() => {}); const signs = new THREE.ImageLoader().loadAsync(ASSETS + "wall-logos.webp?v=1a46c703ec").catch(() => null);
-  const isl = await island(q, renderer); await breathe(); const off = await office(env, q, await signs, renderer, breathe); await breathe(); const twn = town(q, off.U), air = heavens(); await breathe(); const dat = dataWorld(q); await breathe();
-  const R = rng(99), st = []; for (let i = 0; i < 900; i++) { const a = R() * 6.28, y = R() * 0.9 + 0.02, s = Math.sqrt(1 - y * y); st.push([Math.cos(a) * s * 60000, y * 60000, Math.sin(a) * s * 60000, 60, tint(C.ice, 0.25 + R() * 0.6)]); }
-  const stars = glows(st, { min: 1.1, max: 3 }); scene.add(stars, air, isl, twn, off, dat);
-  const tiny = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), prepare = async () => { renderer.setRenderTarget(tiny); const p = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await p.catch(() => {}); };
+  /* a part this page never shows is a stand-in that draws nothing, so the rest of the code does not have to ask */
+  const ghost = () => ({ visible: false, position: { copy() {} }, update() {}, fit() {}, U: { haze: { value: 0 }, uHaze: { value: 0 }, go: { value: 0 }, wet: { value: 0 } }, material: { uniforms: { uO: { value: 0 } } } });
+  let isl = ghost(), twn = ghost(), air = ghost(), off = ghost(), dat = ghost(), stars = ghost();
+  /* the home page shows the island at once and builds the town, the office and the data world while the visitor reads; the camera waits at the edge of the island until they are ready */
+  const staged = !!home && !calm && !everything && need.off;
+  let limit = staged ? 0.08 : 1, capturing = false;
+  const grow = {
+    async isl() { const pre = await early.isl; await fonts; isl = await island(q, renderer, pre); scene.add(isl); },
+    stars() { const R = rng(99), st = []; for (let i = 0; i < 900; i++) { const a = R() * 6.28, y = R() * 0.9 + 0.02, s = Math.sqrt(1 - y * y); st.push([Math.cos(a) * s * 60000, y * 60000, Math.sin(a) * s * 60000, 60, tint(C.ice, 0.25 + R() * 0.6)]); } stars = glows(st, { min: 1.1, max: 3 }); scene.add(stars); },
+    async off() { off = await office(env, q, early.logos, renderer, breathe, early.bake, fonts, early.art); scene.add(off); await breathe(); twn = town(q, off.U); air = heavens(); scene.add(twn, air); },
+    dat() { dat = dataWorld(q); scene.add(dat); }
+  };
+  const tiny = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), prepare = async () => { for (const o of [isl, twn, air, off, dat, stars]) if (o.isObject3D) o.visible = true; renderer.setRenderTarget(tiny); const p = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await p.catch(() => {}); };
   /* then their settings and pictures go to the graphics chip one by one */
-  const warm = async () => { const done = new Set(); let t = performance.now(); const tick = async () => { if (performance.now() - t > 8) { await breathe(); t = performance.now(); } }, list = []; scene.traverse((o) => { if (o.material) list.push(o.material); });
+  const warm = async () => { const done = new Set(); let t = performance.now(); const tick = async () => { if (performance.now() - t > BUDGET.ms) { await breathe(); t = performance.now(); } }, list = []; scene.traverse((o) => { if (o.material) list.push(o.material); });
     for (const m of list) { if (done.has(m)) continue; done.add(m); const p = renderer.properties.get(m).currentProgram; if (p && !done.has(p)) { done.add(p); p.getUniforms(); p.getAttributes(); await tick(); }
       for (const x of [m.map, ...Object.values(m.uniforms || {}).map((u) => u && u.value)]) if (x && x.isTexture && !x.isRenderTargetTexture && x.image && !done.has(x)) { done.add(x); renderer.initTexture(x); await tick(); } } };
-  await prepare(); await warm();
   /* photograph the street and the rooms once, for glass, floors and metal to reflect */
-  { const cam = off.kit.capture(), K = off.kit.G, hid = [K.mirIn, K.mirOut], lay = (v) => { air.visible = twn.visible = K.out.visible = K.site.visible = v; }; stars.visible = isl.visible = dat.visible = false; hid.forEach((m) => (m.visible = false)); off.U.haze.value = 1; air.material.uniforms.uO.value = 1; off.U.go.value = off.U.wet.value = 0; off.update(0.19); hid.forEach((m) => (m.visible = false)); G.uRes.value.set(256, 256); lay(true); await cam.shot([0, 5, 26], off.U.envOut, 0.2, 1200, scene, soft || q.low ? 128 : 256); lay(false); off.update(0.3); hid.forEach((m) => (m.visible = false)); await cam.shot([-0.6, 1.7, 1.2], off.U.envIn, 0.05, 60, scene, soft || q.low ? 128 : 256); off.U.go.value = off.U.wet.value = 1; await breathe(); }
+  const cubes = async () => {
+    capturing = true;
+    try {
+    const cam = off.kit.capture(), K = off.kit.G, hid = [K.mirIn, K.mirOut], lay = (v) => { air.visible = twn.visible = K.out.visible = K.site.visible = v; }; stars.visible = isl.visible = dat.visible = false; off.visible = true; hid.forEach((m) => (m.visible = false)); off.U.haze.value = 1; air.material.uniforms.uO.value = 1; off.U.go.value = off.U.wet.value = 0; off.update(0.19); hid.forEach((m) => (m.visible = false)); G.uRes.value.set(256, 256); lay(true); await cam.shot([0, 5, 26], off.U.envOut, 0.2, 1200, scene, soft || q.low ? 128 : 256); lay(false); off.update(0.3); hid.forEach((m) => (m.visible = false)); await cam.shot([-0.6, 1.7, 1.2], off.U.envIn, 0.05, 60, scene, soft || q.low ? 128 : 256); off.U.go.value = off.U.wet.value = 1; await breathe();
+    } finally { capturing = false; }
+  };
+  const stage = async (names) => { for (const n of names) { await grow[n](); await breathe(); } await prepare(); await warm(); if (names.includes("off")) await cubes(); };
+  await stage([...(need.isl ? ["isl"] : []), ...(need.off && !staged ? ["off"] : []), ...(need.dat && !staged ? ["dat"] : []), ...(need.stars ? ["stars"] : [])]);
   el.appendChild(canvas);
 
   let path = makePath(q.tall), T = 0, want = 0, dim = 0, dimWant = 0, shift = 0, forced = null, paused = false, bare = false;
@@ -877,6 +895,7 @@ async function start(el) {
     if (home) { const p = (y - flyTop) / flyLen; want = p < 1 ? along(clamp(p)) : lerp(0.712, 1, clamp((y - flyTop - flyLen) / Math.max(1, total - flyTop - flyLen))); }
     else want = lerp(a, b, clamp(y / total));
     if (calm) want = home ? 0 : a;
+    if (want > limit) want = limit;
     /* the world steps back while there is something to read, and comes forward in between */
     for (const s of solids) { const c = clamp((Math.min(y + vh * 0.86, s.top + s.h) - Math.max(y + vh * 0.14, s.top)) / (vh * 0.42)); d = Math.max(d, c); }
     dimWant = home && y < flyTop + flyLen ? 0 : home ? d * 0.8 : lerp(0.18, 0.82, ramp(0.05, 0.75, y / heroH)) * Math.max(d, 0.25);
@@ -936,7 +955,7 @@ async function start(el) {
     T += (want - T) * (1 - Math.exp(-dt * (calm ? 30 : 4.6))); dim += (dimWant - dim) * (1 - Math.exp(-dt * 5)); const rest = still();
     if (!calm && !paused) G.uTime.value += dt;
     const half = q.low && !soft && rest && idle > 2.5; skip = !skip;          // phones: half the frames while nobody is scrolling
-    if (!half || skip) draw();
+    if (!capturing && (!half || skip)) draw();
     if ((calm || paused) && rest && idle > 1) return;                         // paused: nothing left to draw until the next scroll
     if (!soft && !half) pace(gap, now);
     if (soft && rest && idle > 1) { raf = 1; setTimeout(() => { raf = requestAnimationFrame(frame); }, 50); } else raf = requestAnimationFrame(frame);
@@ -957,9 +976,17 @@ async function start(el) {
 
   /* compile and upload everything up front, so nothing stutters half way through the flight */
   w = el.clientWidth; h = el.clientHeight; G.uRes.value.set(64, 36); renderer.setSize(64, 36, false); post.size(64, 36);
-  await prepare(); tiny.dispose();
-  for (const t of [0.03, 0.13, 0.19, 0.25, 0.42, 0.46, 0.55, 0.7, 0.74, 0.85]) { forced = t; draw(); await breathe(); } forced = null;
+  const PROBE = [0.03, 0.13, 0.19, 0.25, 0.42, 0.46, 0.55, 0.7, 0.74, 0.85], spots = (x, y) => (everything || (x <= 0.03 && y >= 0.85) ? PROBE : [x, ...PROBE.filter((t) => t > x && t < y), y]).filter((t) => (staged ? !(t > 0.085 && t < CUT) : true));
+  await prepare();
+  for (const t of spots(lo, hi)) { forced = t; draw(); await breathe(); } forced = null;
   resize(); T = want; dim = dimWant; draw(); el.classList.add("ready"); from = performance.now(); wake();
+  if (!staged) { tiny.dispose(); el.classList.add("whole"); }
+  else {
+    BUDGET.ms = 4;
+    await stage(["off", "dat"]); setScene(); await prepare(); tiny.dispose();
+    for (const t of PROBE) { forced = t; draw(); } forced = null; draw();             // every part is drawn once in one go, so nothing stutters on the way
+    limit = 1; BUDGET.ms = 8; el.classList.add("whole"); onScroll();
+  }
   addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("visibilitychange", wake);
   let tm; new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => { if (el.clientWidth !== w || el.clientHeight !== h) resize(); else { measure(); onScroll(); } }, 160); }).observe(document.body);
@@ -974,4 +1001,4 @@ const ROUTES = {
   "post-a": [0.505, 0.712], "post-b": [0.0, 0.2], "post-c": [0.755, 1], "post-d": [0.34, 0.6], lost: [0.95, 0.74]
 };
 const el = document.querySelector(".flight");
-if (el) { const go = () => start(el).catch((e) => console.warn("flight", e)); if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true }); }
+if (el) start(el).catch((e) => console.warn("flight", e));

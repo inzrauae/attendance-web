@@ -220,6 +220,13 @@ def asset_version(rel):
     return hashlib.md5(f.read_bytes()).hexdigest()[:10] if f.exists() else "1"
 
 
+def poster_version():
+    import hashlib
+    # one tag for all route posters: the hash of every poster's hash, in name order (the same rule as the ?v= in flight.css)
+    names = sorted((OUT / "assets/img/flight").glob("poster-*.webp"))
+    return hashlib.md5("".join(hashlib.md5(p.read_bytes()).hexdigest() for p in names).encode()).hexdigest()[:10] if names else "1"
+
+
 FLIGHT_ROUTES = {
     "": "home", "attendance-management-system/": "attendance", "fingerprint-machine-sri-lanka/": "machines",
     "shop/": "shop", "biometric-attendance-system-sri-lanka/": "biometric",
@@ -250,7 +257,9 @@ def build():
     layout = (layout.replace('assets/css/style.css"', f'assets/css/style.css?v={ASSET_VER["css"]}"')
                     .replace('assets/js/main.js"', f'assets/js/main.js?v={ASSET_VER["js"]}"')
                     .replace('assets/css/flight.css"', f'assets/css/flight.css?v={asset_version("assets/css/flight.css")}"')
-                    .replace('assets/js/flight.js"', f'assets/js/flight.js?v={asset_version("assets/js/flight.js")}"'))
+                    .replace('assets/js/flight.js"', f'assets/js/flight.js?v={asset_version("assets/js/flight.js")}"')
+                    .replace('assets/js/office.js"', f'assets/js/office.js?v={asset_version("assets/js/office.js")}"')
+                    .replace("{{posterv}}", poster_version()))
     partials = {p.stem: p.read_text(encoding="utf-8") for p in (SRC / "partials").glob("*.html")}
     sitemap = []
     entries = []

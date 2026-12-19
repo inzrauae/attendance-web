@@ -220,12 +220,37 @@ def asset_version(rel):
     return hashlib.md5(f.read_bytes()).hexdigest()[:10] if f.exists() else "1"
 
 
+FLIGHT_ROUTES = {
+    "": "home", "attendance-management-system/": "attendance", "fingerprint-machine-sri-lanka/": "machines",
+    "shop/": "shop", "biometric-attendance-system-sri-lanka/": "biometric",
+    "face-recognition-attendance-system-sri-lanka/": "face", "payroll-system-sri-lanka/": "payroll",
+    "hr-system-sri-lanka/": "hr", "pricing/": "pricing", "industries/": "industries", "contact/": "contact",
+    "guides/": "guides", "blog/": "blog", "404.html": "lost",
+}
+
+
+def flight_route(path):
+    """Which stretch of the 3D flight (ROUTES in assets/js/flight.js) runs behind this page."""
+    import zlib
+    if path in FLIGHT_ROUTES:
+        return FLIGHT_ROUTES[path]
+    if path.startswith("shop/"):
+        return "product"
+    if path.startswith("guides/"):
+        return "guide"
+    if path.startswith("blog/"):
+        return "post-" + "abcd"[zlib.crc32(path.encode("utf-8")) % 4]
+    return "default"
+
+
 def build():
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
     # cache-busting: the version changes whenever the file changes, so browsers always load the latest CSS/JS
     ASSET_VER = {"css": asset_version("assets/css/style.css"), "js": asset_version("assets/js/main.js")}
     layout = (layout.replace('assets/css/style.css"', f'assets/css/style.css?v={ASSET_VER["css"]}"')
-                    .replace('assets/js/main.js"', f'assets/js/main.js?v={ASSET_VER["js"]}"'))
+                    .replace('assets/js/main.js"', f'assets/js/main.js?v={ASSET_VER["js"]}"')
+                    .replace('assets/css/flight.css"', f'assets/css/flight.css?v={asset_version("assets/css/flight.css")}"')
+                    .replace('assets/js/flight.js"', f'assets/js/flight.js?v={asset_version("assets/js/flight.js")}"'))
     partials = {p.stem: p.read_text(encoding="utf-8") for p in (SRC / "partials").glob("*.html")}
     sitemap = []
     entries = []
@@ -305,6 +330,7 @@ def build():
                       .replace("{{phone}}", SITE["phone_local"]).replace("{{phone_raw}}", SITE["phone_raw"])
                       .replace("{{service}}", SITE["service_local"]).replace("{{service_raw}}", SITE["service_raw"])
                       .replace("{{email}}", SITE["email"]).replace("{{reg_no}}", SITE["reg_no"]).replace("{{company}}", SITE["company"])
+                      .replace("{{route}}", flight_route(path))
                       .replace("{{root}}", root))
         # mark active nav item
         nav = meta.get("nav", "")

@@ -4,6 +4,7 @@
 <script>document.documentElement.className+=" js"</script>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="0cb_BRXWbXbN0TYTHSb658vZewo5Sx_HWNCvWtY_8Ls" />
+<meta name="yandex-verification" content="4b8af7bcf9eb7889" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -40,12 +41,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
 {{preload}}
 <link rel="stylesheet" href="{{root}}assets/css/style.css">
+<link rel="stylesheet" href="{{root}}assets/css/flight.css">
 <script type="application/ld+json">
 {{jsonld}}
 </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="flight" data-route="{{route}}" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
@@ -218,6 +221,7 @@
  <a href="{{root}}contact/" data-nav="contact"><svg aria-hidden="true"><use href="#i-calendar"/></svg><span>Free demo</span></a>
 </nav>
 <script src="{{root}}assets/js/main.js" defer></script>
+<script type="module" src="{{root}}assets/js/flight.js"></script>
 <!-- Applantics LiveChat -->
 <script async src="https://chat.applantics.com/widget.js" data-key="wk_cbqBN2iRxWeOPArotcsLZBNR"></script>
 </body>

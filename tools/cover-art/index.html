@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cover art</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
+<style>body{margin:0;background:#030b12;color:#eafcff;font:15px/1.5 Geist,sans-serif}canvas{display:block;width:min(100vw,1200px);height:auto}select{margin:12px;font:inherit;padding:8px}</style></head>
+<body><select></select>
+<script type="module">
+import { COVERS, draw } from "./covers.js";
+const s = document.querySelector("select");
+for (const n in COVERS) s.add(new Option(n));
+s.onchange = () => draw(s.value);
+window.art = { names: Object.keys(COVERS), draw };
+if (!location.hash) draw(s.value);
+</script></body></html>

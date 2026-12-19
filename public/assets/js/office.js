@@ -340,9 +340,9 @@ export const dusk = (x, y, z) => {
 /* ================================================================== SURFACES: patterns drawn once, in metres */
 const FONT = 'Geist,"Segoe UI",system-ui,sans-serif';
 function noise(r, s) { const g = new Float32Array(s * s); for (let i = 0; i < g.length; i++) g[i] = r(); return (u, v) => { const a = (u - Math.floor(u)) * s, b = (v - Math.floor(v)) * s, i = a | 0, j = b | 0, f = a - i, k = b - j, A = f * f * (3 - 2 * f), B = k * k * (3 - 2 * k), p = (i + 1) % s, q = (j + 1) % s; return lerp(lerp(g[j * s + i], g[j * s + p], A), lerp(g[q * s + i], g[q * s + p], A), B); }; }
-function pattern(name, n) {                          // returns brightness around 1 (stored at half), and shine in the alpha channel
-  const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"), r = rng(name.length * 977 + name.charCodeAt(1));
-  const px = (f) => { const im = x.createImageData(n, n), d = im.data; for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k += 4) { const v = f((i + 0.5) / n, (j + 0.5) / n); let t = Array.isArray(v) ? v : [v, v, v, 1]; d[k] = t[0] * 127; d[k + 1] = t[1] * 127; d[k + 2] = t[2] * 127; d[k + 3] = (t[3] ?? 1) * 255; } x.putImageData(im, 0, 0); };
+function pixels(name, n) {                           // returns brightness around 1 (stored at half), and shine in the alpha channel
+  const d = new Uint8ClampedArray(n * n * 4), r = rng(name.length * 977 + name.charCodeAt(1));
+  const px = (f) => { for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k += 4) { const v = f((i + 0.5) / n, (j + 0.5) / n); let t = Array.isArray(v) ? v : [v, v, v, 1]; d[k] = t[0] * 127; d[k + 1] = t[1] * 127; d[k + 2] = t[2] * 127; d[k + 3] = (t[3] ?? 1) * 255; } };
   const a = noise(r, 5), b = noise(r, 16), e = noise(r, 53), g = noise(r, 127);
   if (name === "concrete") px((u, v) => { const s = 0.72 + 0.34 * a(u, v) + 0.2 * b(u, v * 0.7) + 0.1 * e(u, v) + (r() - 0.5) * 0.06, p = 1 - 0.1 * Math.max(0, g(u * 2, v * 2) - 0.8), w = 1 - 0.12 * Math.max(0, b(u * 1.0, v * 0.12) - 0.55) * 2; return [s * p * w * 0.99, s * p * w, s * p * w * 1.005, 0.55 + 0.45 * b(u, v)]; });
   else if (name === "wood") px((u, v) => { const f = noise1(r, u, v, a, e), s = 0.72 + 0.5 * f + (g(u, v * 0.06) - 0.5) * 0.28; return [s * 1.03, s, s * 0.95, 0.8]; });
@@ -353,6 +353,10 @@ function pattern(name, n) {                          // returns brightness aroun
   else if (name === "paving") { const R2 = {}; px((u, v) => { const J = Math.floor(v * 8), o = J % 2 ? 0.125 : 0, I = Math.floor((u + o) * 4), U = (u + o) * 4 - I, V = v * 8 - J, m = Math.min(Math.min(U, 1 - U) * 0.6, Math.min(V, 1 - V) * 0.3), q = R2[(I % 4) * 9 + J] ??= 0.82 + r() * 0.34, s = q * (0.82 + 0.2 * b(u, v) + 0.14 * e(u, v) + (r() - 0.5) * 0.1); return m < 0.005 ? [0.42, 0.43, 0.43, 0.25] : [s, s, s, 0.2 + 0.8 * a(u, v)]; }); }
   else if (name === "asphalt") px((u, v) => { const s = 0.7 + 0.5 * r() * (0.5 + g(u, v)) + 0.3 * a(u, v); return [s, s, s, 0.2 + 0.8 * a(v, u)]; });
   else if (name === "grass") px((u, v) => { const s = 0.5 + 0.5 * e(u, v) + 0.5 * g(u, v) * r() + 0.3 * a(u, v); return [s * 0.9, s, s * 0.92, 1]; });
+  return d;
+}
+function pattern(name, n, d = pixels(name, n)) {
+  const c = document.createElement("canvas"); c.width = c.height = n; c.getContext("2d").putImageData(new ImageData(d, n, n), 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.premultiplyAlpha = false; return t;
 }
 const noise1 = (r, u, v, a, e) => { const w = a(u, v * 0.25) * 0.25, s = u * 7 + w * 3, k = s - Math.floor(s); return 0.35 * e(u, v * 0.05) + 0.4 * e(u * 2, v * 0.09 + 0.3) + 0.25 * k * k; };
@@ -370,8 +374,10 @@ function screens() {
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-/* the view through the window wall: hills, trees and town lights at dusk, slightly out of focus */
-function outlook() {
+/* the view through the window wall: drawn once by outlook() and kept as office-view.webp, because its hundreds of soft-edged shapes cost a first visit over a second */
+const view = (img) => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
+/* hills, trees and town lights at dusk, slightly out of focus */
+export function outlook() {
   const c = document.createElement("canvas"); c.width = 1280; c.height = 266; const x = c.getContext("2d"), r = rng(12), g = x.createLinearGradient(0, 0, 0, 266); g.addColorStop(0, "#17525c"); g.addColorStop(0.42, "#5fa9ad"); g.addColorStop(0.62, "#b9e2de"); g.addColorStop(1, "#8cc3c3"); x.fillStyle = g; x.fillRect(0, 0, 1280, 266);
   x.filter = "blur(7px)"; for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(${r() > 0.5 ? "214,244,240" : "40,110,120"},${0.1 + r() * 0.16})`; x.beginPath(); x.ellipse(r() * 1280, 20 + r() * 110, 70 + r() * 160, 4 + r() * 9, -0.04, 0, 7); x.fill(); }
   x.filter = "blur(2px)"; for (const [y, a, f] of [[168, 22, "#5d9ea2"], [184, 14, "#3b7b82"]]) { x.fillStyle = f; x.beginPath(); x.moveTo(0, 266); for (let i = 0; i <= 1280; i += 16) x.lineTo(i, y - a * (Math.sin(i * 0.006 + a) + 0.5 * Math.sin(i * 0.017 + a * 2))); x.lineTo(1280, 266); x.fill(); }
@@ -413,15 +419,16 @@ const ROOMS = (o) => new THREE.ShaderMaterial({ uniforms: { uEnv: o.env, uHaze: 
 
 /* builds the meshes. Returns { in, out, floorless mirrors, uniforms, capture() } */
 /* the three baked pictures; flight.js asks for them the moment the page starts and hands the promises to office() */
-export const bake = (base) => { const v = new URL(import.meta.url).search; return ["office-corners", "office-light-in", "office-light-out"].map((n) => new THREE.ImageLoader().loadAsync(base + n + ".webp" + v)); };
+export const bake = (base) => { const v = new URL(import.meta.url).search; return ["office-corners", "office-light-in", "office-light-out", "office-view"].map((n) => new THREE.ImageLoader().loadAsync(base + n + ".webp" + v)); };
 /* the plan is worked out first, while the pictures and the fonts are still on their way (ready: a promise for the fonts) */
-export async function office(renderer, q, base, time, pause = async () => {}, pre = null, ready = null) {
-  const k = await sliced(steps(), pause); await pause(); k.pack(1024); await pause();
-  const [pc, pi, po] = await Promise.all(pre || bake(base)); await ready;
+export async function office(renderer, q, base, time, pause = async () => {}, pre = null, ready = null, haze = { value: 0 }, ahead = null) {
+  const n = q.low ? 256 : 512; let work = ahead ? await ahead() : null;      // ahead: asks the worker for its answer, if there is one
+  if (!work) { const k = await sliced(steps(), pause); await pause(); k.pack(1024); await pause(); work = { parts: solid(k), maps: {} }; await pause(); }
+  const [pc, pi, po, pv] = await Promise.all(pre || bake(base)); await ready;
   const cv = document.createElement("canvas"); cv.width = pc.width; cv.height = pc.height; const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(pc, 0, 0); const dots = cx.getImageData(0, 0, pc.width, pc.height).data;
   const tex = (im) => { const t = new THREE.Texture(im); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }, light = { in: tex(pi), out: tex(po) };
-  const maps = {}, n = q.low ? 256 : 512; for (const key of new Set(Object.values(MATS).map((m) => m.map).filter(Boolean))) { maps[key] = key === "screen" ? screens() : key === "view" ? outlook() : pattern(key, n); await pause(); }
-  const none = new THREE.WebGLCubeRenderTarget(4).texture, U = { envIn: { value: none }, envOut: { value: none }, k: { value: 1 }, kOut: { value: 1.55 }, haze: { value: 0 }, go: { value: 1 }, wet: { value: 1 } };
+  const maps = {}; for (const key of new Set(Object.values(MATS).map((m) => m.map).filter(Boolean))) { maps[key] = key === "screen" ? screens() : key === "view" ? view(pv) : pattern(key, n, work.n === n ? work.maps[key] : undefined); await pause(); }
+  const none = new THREE.WebGLCubeRenderTarget(4).texture, U = { envIn: { value: none }, envOut: { value: none }, k: { value: 1 }, kOut: { value: 1.55 }, haze, go: { value: 1 }, wet: { value: 1 } };
   const G = { in: new THREE.Group(), out: new THREE.Group(), site: new THREE.Group(), mirIn: new THREE.Group(), mirOut: new THREE.Group() }, mats = new Map();
   const mat = (p, mirror) => { const key = `${p.set === "in" ? "in" : "out"}|${p.mat}|${p.mode}|${mirror}`; let m = mats.get(key); if (m) return m; const d = MATS[p.mat], out = p.set !== "in";
     if (d.rooms) m = ROOMS({ env: U.envOut, haze: U.haze, time, mirror });
@@ -429,13 +436,13 @@ export async function office(renderer, q, base, time, pause = async () => {}, pr
     else m = surface(p.mat, p.mode, { light: light[out ? "out" : "in"], map: d.map ? maps[d.map] : null, env: out ? U.envOut : U.envIn, k: out ? U.kOut : U.k, haze: U.haze, box: BOX[out ? "out" : "in"], from: out ? [0, 4, 26] : [-0.6, 1.7, 1.2], time, mirror, out, lite: q.soft, go: out ? U.wet : U.go, floor: p.mat === "tile" || p.mat === "paving" || p.mat === "asphalt" });
     mats.set(key, m); return m; };
   let at = 0, t0 = performance.now();
-  for (const p of k.parts()) {
+  for (const p of work.parts) {
     if (performance.now() - t0 > 8) { await pause(); t0 = performance.now(); }
-    const nv = p.p.length / 3, lit = p.mode === "V" && p.set !== "ghost"; if (p.set === "ghost") continue;
-    const g = new THREE.BufferGeometry(), add = (n, a, s, norm) => g.setAttribute(n, new THREE.BufferAttribute(a, s, norm)); add("position", new Float32Array(p.p), 3); add("normal", new Int8Array(p.n.map((v) => v * 127)), 3, true); add("uv", new Float32Array(p.u), 2);
-    if (!MATS[p.mat].show) add("aT", new Uint8Array(p.t.map((v) => clamp(v / 2) * 255)), 3, true); if (p.mode === "L") add("aL", new Float32Array(p.l), 2);
+    const nv = p.p.length / 3, lit = p.mode === "V";
+    const g = new THREE.BufferGeometry(), add = (n, a, s, norm) => g.setAttribute(n, new THREE.BufferAttribute(a, s, norm)); add("position", p.p, 3); add("normal", p.n, 3, true); add("uv", p.u, 2);
+    if (p.t) add("aT", p.t, 3, true); if (p.l) add("aL", p.l, 2);
     if (lit) { const e = new Uint8Array(nv * 3); for (let i = 0; i < nv; i++) { const s = (at + i) * 4; e[i * 3] = dots[s]; e[i * 3 + 1] = dots[s + 1]; e[i * 3 + 2] = dots[s + 2]; } add("aE", e, 3, true); at += nv; }
-    g.setIndex(nv > 65535 ? new THREE.BufferAttribute(new Uint32Array(p.i), 1) : new THREE.BufferAttribute(new Uint16Array(p.i), 1)); g.computeBoundingSphere();
+    g.setIndex(new THREE.BufferAttribute(p.i, 1)); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat(p, false)), floor = p.mat === "tile" || p.mat === "paving" || p.mat === "asphalt"; m.name = p.key; m.matrixAutoUpdate = false; if (floor) m.renderOrder = 2; (p.set === "in" ? G.in : p.set === "site" ? G.site : G.out).add(m);
     if (!q.soft && p.mat !== "view" && !floor && p.set !== "site") { const c = new THREE.Mesh(g, mat(p, true)); c.scale.y = -1; c.updateMatrix(); c.matrixAutoUpdate = false; (p.set === "in" ? G.mirIn : G.mirOut).add(c); }
   }
@@ -452,3 +459,44 @@ export async function office(renderer, q, base, time, pause = async () => {}, pr
   } });
   return { root, G, U, capture, corners: at };
 }
+
+/* A hand pressing one finger on the glass. Measured in centimetres: the fingertip touches at 0,0,0,
+   +y is up the wall, +z comes out of it. Solid shapes melted together (distance field + surface nets). */
+const BONES = (() => {
+  const S = [], j = (k, ...p) => { for (let i = 0; i < p.length - 1; i++) S.push([p[i].slice(0, 3), p[i + 1].slice(0, 3), p[i][3], p[i + 1][3], k]); };
+  j(0.35, [0.0, 0.35, 0.82, 0.74], [0.12, -1.0, 1.0, 0.86], [0.28, -2.15, 1.34, 0.86], [0.55, -3.6, 1.95, 0.87], [0.82, -4.9, 2.6, 0.98], [1.15, -6.4, 3.1, 0.98], [1.7, -8.7, 3.55, 1.12]);                       // the finger that scans
+  j(0.3, [3.75, -8.3, 3.9, 1.14], [3.75, -5.9, 3.75, 0.98], [3.7, -4.75, 3.2, 1.0], [3.72, -5.3, 1.95, 0.9], [3.8, -6.8, 1.25, 0.82], [3.85, -7.9, 1.6, 0.76]);
+  j(0.3, [5.7, -8.7, 3.75, 1.08], [5.75, -6.5, 3.65, 0.94], [5.72, -5.45, 3.1, 0.95], [5.7, -6.0, 1.9, 0.85], [5.7, -7.4, 1.25, 0.78], [5.65, -8.5, 1.6, 0.72]);
+  j(0.3, [7.45, -9.5, 3.3, 0.98], [7.6, -7.7, 3.2, 0.8], [7.6, -6.8, 2.75, 0.8], [7.55, -7.3, 1.75, 0.72], [7.45, -8.4, 1.3, 0.66], [7.4, -9.3, 1.6, 0.62]);
+  j(0.6, [2.9, -14.6, 2.9, 1.5], [0.5, -12.2, 2.35, 1.42], [-0.75, -10.2, 2.2, 1.12], [-1.15, -8.3, 2.15, 0.98], [-0.95, -6.9, 2.1, 0.92], [-0.55, -5.7, 2.0, 0.72]);                                              // thumb
+  for (const [a, r] of [[[1.7, -8.7, 3.4], 1.1], [[3.75, -8.3, 3.7], 1.18], [[5.7, -8.7, 3.5], 1.14], [[7.45, -9.5, 3.05], 1.0]]) j(0.7, [...a, r], [4.4 + (a[0] - 4.4) * 0.5, -16.4, 3.9, 1.65]);
+  j(0.8, [2.6, -11.6, 2.4, 1.25], [4.2, -15.4, 3.0, 1.6]); j(0.8, [6.9, -11.6, 2.3, 1.15], [5.5, -15.6, 3.0, 1.55]); j(0.8, [3.9, -16.2, 3.9, 1.8], [4.9, -21, 5.3, 2.15], [6.2, -27, 7, 2.6]); j(0.8, [5.4, -16.3, 3.9, 1.75], [6.5, -21, 5.3, 2.15], [7.9, -27, 7, 2.6]);
+  for (const [x, xe] of [[1.7, 3.05], [3.75, 4.075], [5.7, 5.05], [7.45, 5.925]]) j(0.2, [x + 0.143 * (xe - x), -9.8, 4.5, 0.27], [x + 0.92 * (xe - x), -15.8, 5.2, 0.29]);      // tendons under the skin on the back of the hand
+  return S;
+})();
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export function* handShape() {
+  const st = 0.235, lo = [-3.4, -24, -0.2], N = [60, 112, 44], F = new Float32Array(N[0] * N[1] * N[2]).fill(50), at = (i, j, k) => i + N[0] * (j + N[1] * k);
+  const cap = (x, y, z, [a, b, r0, r1]) => { const X = b[0] - a[0], Y = b[1] - a[1], Z = b[2] - a[2], h = clamp(((x - a[0]) * X + (y - a[1]) * Y + (z - a[2]) * Z) / (X * X + Y * Y + Z * Z || 1)); return Math.hypot(x - a[0] - X * h, y - a[1] - Y * h, z - a[2] - Z * h) - lerp(r0, r1, h); };
+  for (const s of BONES) { yield; const [a, b, r0, r1, K] = s, r = Math.max(r0, r1) + K + st * 3, lim = [0, 1, 2].map((c) => [Math.max(0, Math.floor((Math.min(a[c], b[c]) - r - lo[c]) / st)), Math.min(N[c] - 1, Math.ceil((Math.max(a[c], b[c]) + r - lo[c]) / st))]); for (let k = lim[2][0]; k <= lim[2][1]; k++) for (let j = lim[1][0]; j <= lim[1][1]; j++) for (let i = lim[0][0]; i <= lim[0][1]; i++) { const o = at(i, j, k), d = F[o], e = cap(lo[0] + i * st, lo[1] + j * st, lo[2] + k * st, s), m = clamp(0.5 + 0.5 * (d - e) / K); F[o] = lerp(d, e, m) - K * m * (1 - m); } }
+  for (let k = 0; k < N[2]; k++) { const z = lo[2] + k * st; if (z < 0.6) for (let o = at(0, 0, k), e = o + N[0] * N[1]; o < e; o++) F[o] = Math.max(F[o], 0.04 - z); }                        // the fingertip flattens against the glass
+  const S = (x, y, z) => { const a = clamp((x - lo[0]) / st, 0, N[0] - 1.001), b = clamp((y - lo[1]) / st, 0, N[1] - 1.001), c = clamp((z - lo[2]) / st, 0, N[2] - 1.001), i = a | 0, j = b | 0, k = c | 0, u = a - i, v = b - j, w = c - k, o = at(i, j, k), X = N[0], Y = N[0] * N[1]; return lerp(lerp(lerp(F[o], F[o + 1], u), lerp(F[o + X], F[o + X + 1], u), v), lerp(lerp(F[o + Y], F[o + Y + 1], u), lerp(F[o + Y + X], F[o + Y + X + 1], u), v), w); };
+  const id = new Int32Array(F.length).fill(-1), P = [], I = [], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v = new Float32Array(8);
+  for (let k = 0; k < N[2] - 1; k++) { if (k % 6 === 0) yield; for (let j = 0; j < N[1] - 1; j++) for (let i = 0; i < N[0] - 1; i++) { let s = 0; for (let c = 0; c < 8; c++) { v[c] = F[at(i + (c & 1), j + (c >> 1 & 1), k + (c >> 2))]; if (v[c] < 0) s++; } if (!s || s === 8) continue; let n = 0, x = 0, y = 0, z = 0; for (const [a, b] of E) if (v[a] < 0 !== v[b] < 0) { const t = v[a] / (v[a] - v[b]); x += lerp(a & 1, b & 1, t); y += lerp(a >> 1 & 1, b >> 1 & 1, t); z += lerp(a >> 2, b >> 2, t); n++; } id[at(i, j, k)] = P.length / 3; P.push(lo[0] + (i + x / n) * st, lo[1] + (j + y / n) * st, lo[2] + (k + z / n) * st); } }
+  for (let k = 1; k < N[2] - 1; k++) { if (k % 6 === 0) yield; for (let j = 1; j < N[1] - 1; j++) for (let i = 1; i < N[0] - 1; i++) { const o = F[at(i, j, k)] < 0, q = (a, b, c, d, w) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; w ? I.push(a, b, c, a, c, d) : I.push(a, c, b, a, d, c); }; if (o !== F[at(i + 1, j, k)] < 0) q(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], o); if (o !== F[at(i, j + 1, k)] < 0) q(id[at(i - 1, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], id[at(i, j, k - 1)], o); if (o !== F[at(i, j, k + 1)] < 0) q(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], o); } }
+  const nr = [], ao = []; for (let i = 0; i < P.length; i += 3) { if (i % 2400 === 0) yield; const x = P[i], y = P[i + 1], z = P[i + 2], e = 0.3, n = V3(S(x + e, y, z) - S(x - e, y, z), S(x, y + e, z) - S(x, y - e, z), S(x, y, z + e) - S(x, y, z - e)).normalize(); let a = 0; for (const [d, w] of [[0.35, 0.9], [0.8, 0.6], [1.5, 0.4], [2.6, 0.22]]) a += Math.max(0, d - S(x + n.x * d, y + n.y * d, z + n.z * d)) * w / d; nr.push(n.x, n.y, n.z); ao.push(clamp(1.06 - a * 0.62, 0.08, 1)); }
+  return { P: new Float32Array(P), nr: new Float32Array(nr), ao: new Float32Array(ao), I: I.some((x) => x >= 65535) ? new Uint32Array(I) : new Uint16Array(I) };
+}
+
+/* The plan, the surface patterns and the hand are plain arithmetic, so a second processor core works them out while the page starts:
+   this same file is that worker. office() does the work itself when there is no worker. */
+const solid = (k) => { const out = []; for (const p of k.parts()) { if (p.set === "ghost") continue; out.push({ key: p.key, set: p.set, mat: p.mat, mode: p.mode, p: new Float32Array(p.p), n: new Int8Array(p.n.map((v) => v * 127)), u: new Float32Array(p.u), t: MATS[p.mat].show ? null : new Uint8Array(p.t.map((v) => clamp(v / 2) * 255)), l: p.mode === "L" ? new Float32Array(p.l) : null, i: p.p.length / 3 > 65535 ? new Uint32Array(p.i) : new Uint16Array(p.i) }); } return out; };
+/* ahead(n) starts the work at once and returns ask(): the answer crosses over only when asked for, so it never holds up the first picture */
+export const ahead = (n) => { let w; try { w = new Worker(import.meta.url, { type: "module" }); } catch (e) { return () => Promise.resolve(null); }
+  const p = new Promise((ok) => { w.onmessage = (e) => { w.terminate(); ok(e.data); }; w.onerror = () => { w.terminate(); ok(null); }; }); let asked = null; w.postMessage(n); return () => (asked ??= (w.postMessage("send"), p)); };
+let made = null;
+if (typeof document === "undefined" && typeof postMessage === "function") onmessage = (e) => {
+  if (e.data === "send") { if (made) postMessage(...made); return; }
+  const n = e.data, k = plan(); k.pack(1024); const parts = solid(k), maps = {}, hs = handShape(); let h; do h = hs.next(); while (!h.done); const hand = h.value; for (const key of new Set(Object.values(MATS).map((m) => m.map).filter(Boolean))) if (key !== "screen" && key !== "view") maps[key] = pixels(key, n);
+  made = [{ n, parts, maps, hand }, [hand.P.buffer, hand.nr.buffer, hand.ao.buffer, hand.I.buffer, ...parts.flatMap((p) => [p.p, p.n, p.u, p.t, p.l, p.i].filter(Boolean).map((a) => a.buffer)), ...Object.values(maps).map((m) => m.buffer)]];
+};

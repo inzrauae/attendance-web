@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Office light</title><style>body{font:16px/1.5 system-ui;margin:30px;background:#00161b;color:#dff}button{font:inherit;padding:10px 18px}a{display:block;color:#55eeee}</style></head>
+<body><button>Work out the light</button><pre></pre>
+<script type="module">
+import { bake } from "./bake.js";
+const pre = document.querySelector("pre"), log = (t) => { pre.textContent = t; window.last = t; };
+window.bake = (o) => bake({ log, ...o });
+document.querySelector("button").onclick = async () => { const f = await window.bake(); for (const n in f) { const a = document.createElement("a"); a.href = f[n]; a.download = n + ".webp"; a.textContent = n + ".webp"; document.body.append(a); } };
+</script></body></html>

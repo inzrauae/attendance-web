@@ -1,5 +1,7 @@
 /* AttendanceSystem.lk service worker: network-first, cache only as offline fallback */
-var CACHE = "as-v2";
+var CACHE = "as-v5";
+/* pictures redrawn under the same file names: ask the server whether the saved copy is still current */
+var REDRAWN = /\/assets\/img\/(blog-|attendance-system-|fingerprint-machine-|hero-)/;
 var CORE = ["/", "/assets/css/style.css", "/assets/js/main.js", "/assets/img/logo.svg", "/assets/img/app-icon-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
@@ -12,7 +14,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(fetch(req).then(function (res) {
+  e.respondWith((REDRAWN.test(req.url) ? fetch(req, { cache: "no-cache" }) : fetch(req)).then(function (res) {
     if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
     return res;
   }).catch(function () {

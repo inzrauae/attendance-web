@@ -180,10 +180,10 @@ export function ridgeArch(r, wob = 1) {           // polyline in a unit-ish prin
 }
 
 /* ================================================================== 1. SRI LANKA */
-const K = 2900, KX = K * 0.9916, LON = 80.204, LAT = 7.431, EX = 0.26;
+const K = 2900, KX = K * 0.9916, LON = 80.365, LAT = 7.487, EX = 0.26;
 const geo = (lon, lat) => [(lon - LON) * KX, -(lat - LAT) * K];
 const BB = { w: 79.5, e: 82.05, s: 5.75, n: 9.95 };
-const CITY = { Colombo: [79.861, 6.927], Negombo: [79.838, 7.209], Chilaw: [79.796, 7.576], Puttalam: [79.838, 8.036], Kurunegala: [80.365, 7.487], Kuliyapitiya: [80.04, 7.469], Giriulla: [80.128, 7.327], Dankotuwa: [79.883, 7.3], Kegalle: [80.346, 7.252], Kandy: [80.635, 7.291], Matale: [80.623, 7.467], Dambulla: [80.652, 7.86], Anuradhapura: [80.404, 8.311], Vavuniya: [80.498, 8.754], Mannar: [79.93, 8.975], Kilinochchi: [80.377, 9.38], Jaffna: [80.035, 9.68], Mullaitivu: [80.79, 9.26], Trincomalee: [81.195, 8.587], Polonnaruwa: [81.003, 7.94], Batticaloa: [81.67, 7.717], Ampara: [81.672, 7.298], Badulla: [81.057, 6.99], "Nuwara Eliya": [80.789, 6.949], Ratnapura: [80.399, 6.683], Kalutara: [79.985, 6.585], Galle: [80.221, 6.065], Matara: [80.535, 5.965], Hambantota: [81.11, 6.14], Monaragala: [81.35, 6.872], Gampaha: [79.994, 7.084], Avissawella: [80.218, 6.953], Maho: [80.278, 7.823], Narammala: [LON, LAT] };
+const CITY = { Colombo: [79.861, 6.927], Negombo: [79.838, 7.209], Chilaw: [79.796, 7.576], Puttalam: [79.838, 8.036], Kurunegala: [80.365, 7.487], Kuliyapitiya: [80.04, 7.469], Giriulla: [80.128, 7.327], Dankotuwa: [79.883, 7.3], Kegalle: [80.346, 7.252], Kandy: [80.635, 7.291], Matale: [80.623, 7.467], Dambulla: [80.652, 7.86], Anuradhapura: [80.404, 8.311], Vavuniya: [80.498, 8.754], Mannar: [79.93, 8.975], Kilinochchi: [80.377, 9.38], Jaffna: [80.035, 9.68], Mullaitivu: [80.79, 9.26], Trincomalee: [81.195, 8.587], Polonnaruwa: [81.003, 7.94], Batticaloa: [81.67, 7.717], Ampara: [81.672, 7.298], Badulla: [81.057, 6.99], "Nuwara Eliya": [80.789, 6.949], Ratnapura: [80.399, 6.683], Kalutara: [79.985, 6.585], Galle: [80.221, 6.065], Matara: [80.535, 5.965], Hambantota: [81.11, 6.14], Monaragala: [81.35, 6.872], Gampaha: [79.994, 7.084], Avissawella: [80.218, 6.953], Maho: [80.278, 7.823], Narammala: [80.204, 7.431] };
 const ROADS = "Colombo-Negombo,Negombo-Dankotuwa,Dankotuwa-Chilaw,Chilaw-Puttalam,Puttalam-Anuradhapura,Anuradhapura-Vavuniya,Vavuniya-Kilinochchi,Kilinochchi-Jaffna,Vavuniya-Mannar,Kilinochchi-Mullaitivu,Vavuniya-Trincomalee,Anuradhapura-Trincomalee,Dambulla-Anuradhapura,Dambulla-Trincomalee,Dambulla-Polonnaruwa,Polonnaruwa-Batticaloa,Batticaloa-Ampara,Ampara-Monaragala,Monaragala-Badulla,Badulla-Nuwara Eliya,Nuwara Eliya-Kandy,Kandy-Matale,Matale-Dambulla,Kandy-Kegalle,Kegalle-Gampaha,Gampaha-Colombo,Colombo-Kalutara,Kalutara-Galle,Galle-Matara,Matara-Hambantota,Hambantota-Monaragala,Colombo-Avissawella,Avissawella-Ratnapura,Ratnapura-Badulla,Ratnapura-Hambantota,Avissawella-Kegalle,Kurunegala-Dambulla,Kurunegala-Kandy,Kurunegala-Maho,Maho-Anuradhapura,Kurunegala-Kegalle,Narammala-Kurunegala,Narammala-Giriulla,Giriulla-Gampaha,Giriulla-Dankotuwa,Narammala-Kuliyapitiya,Kuliyapitiya-Chilaw,Narammala-Dankotuwa,Kuliyapitiya-Maho".split(",").map((s) => s.split("-"));
 
 const GRID = `float gl1(vec2 p,float c){ vec2 q=p/c,w=fwidth(q),g=abs(fract(q-.5)-.5)/max(w,1e-6); return (1.-min(min(g.x,g.y),1.))*(1.-smoothstep(.12,.45,max(w.x,w.y))); }
@@ -276,7 +276,7 @@ async function island(q, renderer) {
     const p = geo(...CITY[a]), s = geo(...CITY[b]), L = Math.hypot(s[0] - p[0], s[1] - p[1]), n = Math.max(6, Math.ceil(L / 55)), nxv = -(s[1] - p[1]) / L, nzv = (s[0] - p[0]) / L;
     const f1 = 1 + R() * 2, f2 = 3 + R() * 4, a1 = (R() - 0.5) * L * 0.1, a2 = (R() - 0.5) * L * 0.045, o = [];
     for (let i = 0; i <= n; i++) { const t = i / n, e = Math.sin(Math.PI * t), off = e * (a1 * Math.sin(f1 * Math.PI * t) + a2 * Math.sin(f2 * Math.PI * t)), x = lerp(p[0], s[0], t) + nxv * off, z = lerp(p[1], s[1], t) + nzv * off; o.push([x, alt(x, z) + 9, z]); }
-    const hub = a === "Narammala"; rl.add(o, (t, d) => tint(C.cyan, 0.5 * (hub ? ramp(260, 700, d) : 1)));
+    const hub = a === "Kurunegala" || b === "Kurunegala"; rl.add(o, (t, d) => tint(C.cyan, 0.5 * (hub ? ramp(260, 700, d) : 1)));
   }
   const roads = rl.build({ uWidth: 6, uMin: 0.9, uMax: 5, uPulse: 0.8, uPeriod: 1100, uSpeed: 0.16 }); g.add(roads);
 
@@ -291,7 +291,7 @@ async function island(q, renderer) {
   const lanes = ll.build({ uWidth: 3, uMin: 0.8, uMax: 5, uPulse: 0.35, uPeriod: 900, uSpeed: 0.1, uFar: 6500 }); g.add(lanes);
   const hamlets = glows(ham, { min: 1, max: 16, far: 6500, twinkle: 0.35 }); g.add(hamlets);
 
-  for (const n in CITY) { const [x, z] = geo(...CITY[n]); if (n !== "Narammala") nodes.push([x, alt(x, z) + 22, z, 62, tint(C.ice, 0.8)]); }
+  for (const n in CITY) { const [x, z] = geo(...CITY[n]); if (n !== "Kurunegala") nodes.push([x, alt(x, z) + 22, z, 62, tint(C.ice, 0.8)]); }
   const cities = glows(nodes, { min: 2.4, max: 22 }); g.add(cities);
 
   /* beacon over Narammala */
@@ -304,7 +304,7 @@ async function island(q, renderer) {
   /* every district connected back to head office */
   const al = new Lines(9);
   for (const n in CITY) {
-    if ("Narammala,Kuliyapitiya,Giriulla,Dankotuwa,Maho,Avissawella".includes(n)) continue;
+    if ("Kurunegala,Narammala,Kuliyapitiya,Giriulla,Dankotuwa,Maho,Avissawella".includes(n)) continue;
     const [x, z] = geo(...CITY[n]), L = Math.hypot(x, z), o = [];
     for (let i = 0; i <= 44; i++) { const t = i / 44; o.push([x * t, 30 + Math.sin(Math.PI * t) * L * 0.2 + alt(x, z) * t, z * t]); }
     al.add(o, (t) => { const k = 1 - t; return [lerp(C.cyan[0], C.warm[0], k * k), lerp(C.cyan[1], C.warm[1], k * k), lerp(C.cyan[2], C.warm[2], k * k), 0.55]; });
@@ -313,7 +313,7 @@ async function island(q, renderer) {
 
   /* sea: multi-scale grid plus a pool of light under the island */
   const sea = plane(90000, 90000, new THREE.ShaderMaterial({ depthWrite: false, uniforms: { ...G }, vertexShader: "varying vec3 p; varying float z; void main(){ p=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); z=gl_Position.w; }", fragmentShader: `varying vec3 p; varying float z; ${GRID}
-    void main(){ vec2 c=(p.xz-vec2(1400.,-1100.))/vec2(3900.,6300.); float d=length(c); vec3 col=mix(vec3(.0005,.0068,.0085),vec3(.0012,.040,.048),exp(-d*d*.95));
+    void main(){ vec2 c=(p.xz-vec2(937.,-938.))/vec2(3900.,6300.); float d=length(c); vec3 col=mix(vec3(.0005,.0068,.0085),vec3(.0012,.040,.048),exp(-d*d*.95));
     col+=vec3(.008,.11,.125)*gridAll(p.xz)*exp(-d*d*.34)*.9; gl_FragColor=vec4(col,1.); }` }));
   sea.rotation.x = -Math.PI / 2; sea.position.y = -40; sea.renderOrder = -5; g.add(sea);
 
@@ -332,8 +332,8 @@ async function island(q, renderer) {
   };
   g.fit = (w, h) => tags.forEach((f) => f(Math.min(h, w * 1.1) / 900));
   const names = ["Colombo", "Kandy", "Galle", "Jaffna", "Trincomalee", "Anuradhapura", "Batticaloa"].map((n) => label(n, ...CITY[n], false, n === "Kandy" ? -40 : 26));
-  const locals = ["Kurunegala", "Kuliyapitiya", "Giriulla"].map((n) => label(n, ...CITY[n], false));
-  const star = label("Narammala", LON, LAT, true, 34);
+  const locals = ["Kuliyapitiya", "Giriulla", "Matale"].map((n) => label(n, ...CITY[n], false));
+  const star = label("Kurunegala", LON, LAT, true, 34);
 
   /* thin cloud layers the camera drops through */
   const puffT = paint(256, 256, (x) => { const r = rng(5); for (let i = 0; i < 46; i++) { const a = r() * 6.28, d = r() * 62, R2 = 26 + r() * 44, X = 128 + Math.cos(a) * d * 1.2, Y = 128 + Math.sin(a) * d * 0.6, gr = x.createRadialGradient(X, Y, 0, X, Y, R2); gr.addColorStop(0, "rgba(255,255,255,.10)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); } });
@@ -544,6 +544,7 @@ const BONES = (() => {
   j(0.6, [2.9, -14.6, 2.9, 1.5], [0.5, -12.2, 2.35, 1.42], [-0.75, -10.2, 2.2, 1.12], [-1.15, -8.3, 2.15, 0.98], [-0.95, -6.9, 2.1, 0.92], [-0.55, -5.7, 2.0, 0.72]);                                              // thumb
   for (const [a, r] of [[[1.7, -8.7, 3.4], 1.1], [[3.75, -8.3, 3.7], 1.18], [[5.7, -8.7, 3.5], 1.14], [[7.45, -9.5, 3.05], 1.0]]) j(0.7, [...a, r], [4.4 + (a[0] - 4.4) * 0.5, -16.4, 3.9, 1.65]);
   j(0.8, [2.6, -11.6, 2.4, 1.25], [4.2, -15.4, 3.0, 1.6]); j(0.8, [6.9, -11.6, 2.3, 1.15], [5.5, -15.6, 3.0, 1.55]); j(0.8, [3.9, -16.2, 3.9, 1.8], [4.9, -21, 5.3, 2.15], [6.2, -27, 7, 2.6]); j(0.8, [5.4, -16.3, 3.9, 1.75], [6.5, -21, 5.3, 2.15], [7.9, -27, 7, 2.6]);
+  for (const [x, xe] of [[1.7, 3.05], [3.75, 4.075], [5.7, 5.05], [7.45, 5.925]]) j(0.2, [x + 0.143 * (xe - x), -9.8, 4.5, 0.27], [x + 0.92 * (xe - x), -15.8, 5.2, 0.29]);      // tendons under the skin on the back of the hand
   return S;
 })();
 export function* handSteps(light = {}) {
@@ -564,20 +565,29 @@ export function* handSteps(light = {}) {
     vec3 room(vec3 N){ float a=N.y*.5+.5; return mix(vec3(.17,.215,.22),vec3(.80,.93,.94),a*a)+vec3(.55,.62,.62)*pow(max(dot(N,normalize(vec3(-.25,.85,.5))),0.),2.); }
     vec3 pad(vec3 N){ vec3 L=vec3(0.,.25,.25)-p; float d=length(L); return vec3(.10,.86,.95)*(.55+2.6*uScan)*(1./(1.+d*d*.16))*max(0.,dot(N,L/d)*.6+.4); }`;
   const skin = new Mesh(g, new THREE.ShaderMaterial({ transparent: true, uniforms: U, vertexShader: VSH, fragmentShader: `${LIGHT}
-    float ridge(vec3 q,float fr){ float a=n3(q*fr),b=n3(q*fr*2.3+7.); return a*.65+b*.35; }
-    float bumpAt(vec3 q){ /* skin: pores everywhere, folds over the joints */ float h=ridge(q,4.2)*.030+n3(q*15.)*.007; vec3 d1=q-vec3(.28,-2.15,1.34), d2=q-vec3(.82,-4.9,2.6); vec3 ax=normalize(vec3(-.2,.86,-.36)); float s1=dot(d1,ax), s2=dot(d2,ax), r1=length(d1), r2=length(d2), wv=n3(q*1.6)*.35; h-=.075*(exp(-pow((s1-.02+wv-.17)*7.,2.))+.7*exp(-pow((s1+.28+wv-.17)*8.,2.))+.5*exp(-pow((s1-.27+wv-.17)*8.,2.)))*smoothstep(1.5,.8,r1); h-=.10*(exp(-pow((s2+wv-.17)*4.6,2.))+.8*exp(-pow((s2+.42+wv-.17)*5.,2.))+.8*exp(-pow((s2-.4+wv-.17)*5.,2.))+.45*exp(-pow((s2-.78+wv-.17)*6.,2.)))*smoothstep(1.9,.9,r2); h-=.045*smoothstep(.1,.0,abs(fract(q.x*.5+q.y*.28+wv)-.5)-.0)*smoothstep(-7.,-9.,q.y)*.5; return h; }
+    float seg(vec2 q,vec2 a,vec2 b){ vec2 pa=q-a, ba=b-a; return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.)); }
+    float bumpAt(vec3 q){ /* skin: soft pores and a faint web of lines everywhere, thin folds over the two joints */
+      float wv=n3(q*1.6)*.35, h=n3(q*8.)*.012+n3(q*19.)*.005, a=abs(sin(dot(q,vec3(.83,.55,.10))*6.6+wv*4.)), b=abs(sin(dot(q,vec3(-.56,.83,.0))*5.8+wv*3.+1.)); h-=.0045*(smoothstep(.7,1.,a)+smoothstep(.7,1.,b));
+      vec3 d1=q-vec3(.28,-2.15,1.34), d2=q-vec3(.82,-4.9,2.6), ax=normalize(vec3(-.2,.86,-.36)); float s1=dot(d1,ax), s2=dot(d2,ax), r1=length(d1), r2=length(d2);
+      h-=.042*(exp(-pow((s1-.02+wv-.17)*8.,2.))+.6*exp(-pow((s1+.28+wv-.17)*9.,2.)))*smoothstep(1.5,.8,r1); h-=.028*(exp(-pow((s2+wv-.17)*7.,2.))+.7*exp(-pow((s2+.42+wv-.17)*8.,2.))+.7*exp(-pow((s2-.4+wv-.17)*8.,2.)))*smoothstep(1.9,.9,r2); return h; }
     void main(){ vec3 N=normalize(n), M=normalize(N0), V=normalize(cameraPosition-w);
       /* finger nail on the far side of the tip */
       vec3 ax=normalize(vec3(-.10,.955,-.20)), sd=normalize(cross(ax,vec3(0.,0.,1.))), up=cross(sd,ax), c0=vec3(.04,-.30,1.50); float U1=dot(p-c0,ax), V1=dot(p-c0,sd), top=dot(M,up); vec2 nq=vec2(V1/.60,(U1-.05)/.80); float ed=pow(abs(nq.x),2.6)+pow(abs(nq.y),nq.y<0.?2.2:3.4), nail=(1.-smoothstep(.90,1.0,ed))*smoothstep(.25,.45,top), fold=smoothstep(.86,1.0,ed)*(1.-smoothstep(1.0,1.5,ed))*smoothstep(.15,.4,top);
       float e=.03; vec3 g=vec3(bumpAt(p+vec3(e,0.,0.)),bumpAt(p+vec3(0.,e,0.)),bumpAt(p+vec3(0.,0.,e)))-bumpAt(p); g=(g-M*dot(g,M))/e; vec3 M2=normalize(M-g*(1.-nail)*.62); mat3 B=mat3(normalize(cross(vec3(0.,1.,.01),N)),vec3(0.),N); B[1]=cross(N,B[0]); mat3 A=mat3(normalize(cross(vec3(0.,1.,.01),M)),vec3(0.),M); A[1]=cross(M,A[0]); N=normalize(B*(transpose(A)*M2));
-      float fold2=clamp(1.+(bumpAt(p)-.018)*4.6,.5,1.12), k=o*mix(fold2,1.,nail);
-      vec3 alb=mix(vec3(.40,.235,.165),vec3(.50,.305,.215),n3(p*.8)); alb=mix(alb,vec3(.50,.235,.170),smoothstep(1.3,.2,length(p-vec3(.28,-2.15,2.1)))*.5+smoothstep(1.5,.2,length(p-vec3(.82,-4.9,3.4)))*.5); alb*=.95+.1*n3(p*5.); alb=mix(alb,vec3(.52,.36,.30)*(1.+.05*sin(V1*38.)),nail); alb=mix(alb,vec3(.66,.60,.55),nail*smoothstep(.62,.80,nq.y)); alb*=1.-.45*fold;
-      vec3 E=room(N)*k, P=pad(N)*mix(1.,k,.6); vec3 c=alb*(E*1.05+P*1.1);
-      c+=vec3(.42,.13,.075)*E*(1.-abs(dot(N,V)))*.20;                                                  /* light under the skin */
-      float thin=exp(-length(p-vec3(0.,.1,.5))*.95); c+=vec3(.07,.85,.92)*thin*(.10+1.15*uScan)*(.35+.65*pow(1.-max(dot(N,V),0.),1.2));
-      float l=dot(c,vec3(.25,.65,.1)); c=mix(c,l*vec3(.66,1.10,1.13),.26);                             /* graded into the site's aqua light */
-      vec3 R=reflect(-V,N); float f=.028+.97*pow(1.-max(dot(N,V),0.),5.), gl=mix(.30,.95,nail)*k; vec3 H=normalize(normalize(vec3(-.35,.85,.55))+V); c+=(textureLod(uEnv,R,mix(4.6,2.2,nail)).rgb*f*1.6+vec3(.75,.92,.94)*pow(max(dot(N,H),0.),mix(26.,150.,nail))*mix(.10,.42,nail))*gl;
-      float beam=exp(-pow((p.y-uLine)*3.4,2.))*uScan*smoothstep(2.2,.3,p.z); c+=vec3(.35,1.1,1.15)*beam*1.1; c+=vec3(.12,.9,.95)*uOk*pow(1.-max(dot(N,V),0.),2.5)*.5*smoothstep(-9.,0.,p.y);
+      float fold2=clamp(1.+(bumpAt(p)-.012)*5.,.55,1.1), k=o*mix(fold2,1.,nail);
+      /* warm brown skin, redder over the joints and knuckles, a few faint veins on the back of the hand */
+      vec3 alb=mix(vec3(.285,.108,.052),vec3(.345,.138,.068),n3(p*.8)); float fl=smoothstep(1.3,.2,length(p-vec3(.28,-2.15,2.1)))*.45+smoothstep(1.5,.2,length(p-vec3(.82,-4.9,3.4)))*.5;
+      fl+=.3*(smoothstep(1.5,.3,length(p-vec3(1.7,-8.7,4.4)))+smoothstep(1.5,.3,length(p-vec3(3.75,-8.3,4.6)))+smoothstep(1.5,.3,length(p-vec3(5.7,-8.7,4.4)))+smoothstep(1.4,.3,length(p-vec3(7.45,-9.5,4.0)))); alb=mix(alb,vec3(.40,.125,.062),clamp(fl,0.,.75));
+      float vn=min(min(seg(p.xy,vec2(2.7,-10.),vec2(3.5,-14.5)),seg(p.xy,vec2(3.5,-14.5),vec2(4.3,-20.))),min(seg(p.xy,vec2(4.9,-9.8),vec2(5.0,-14.5)),seg(p.xy,vec2(5.0,-14.5),vec2(5.3,-20.))))+(n3(p*1.4)-.5)*.3; alb=mix(alb,alb*vec3(.78,.86,1.02)*.88,smoothstep(.2,.0,vn)*smoothstep(.45,.85,M.z)*smoothstep(-9.5,-12.,p.y)*.5);
+      alb*=.94+.12*n3(p*5.); alb=mix(alb,vec3(.46,.20,.17)*(1.+.05*sin(V1*38.)),nail); alb=mix(alb,vec3(.66,.58,.52),nail*smoothstep(.62,.80,nq.y)); alb*=1.-.4*fold;
+      /* a warm lamp from above-left, teal light from the sensor and the room */
+      vec3 Lk=normalize(vec3(-.35,.85,.55)); float kd=dot(N,Lk), wr=clamp((kd+.4)/1.4,0.,1.); wr=wr*wr*(3.-2.*wr); vec3 key=vec3(1.,.86,.72)*1.5, sky=mix(vec3(.04,.09,.11),vec3(.30,.44,.47),N.y*.5+.5); float ev=1.-max(dot(N,V),0.);
+      vec3 c=alb*((key*wr+sky)*k+pad(N)*mix(1.,k,.6)*1.1);
+      c+=alb*vec3(.9,.22,.12)*key*smoothstep(-.35,.35,kd)*(1.-smoothstep(.15,.7,kd))*.34*k;                  /* blood under the skin where the light turns away */
+      c+=alb*vec3(.85,.25,.12)*pow(ev,2.4)*.5*k*(.4+.6*smoothstep(-.4,.6,kd)); c+=vec3(.05,.42,.48)*pow(ev,3.)*.5*k;   /* glow at thin edges, teal rim */
+      float thin=exp(-length(p-vec3(0.,.1,.5))*.95); c+=vec3(.07,.85,.92)*thin*(.10+1.15*uScan)*(.35+.65*pow(ev,1.2));
+      vec3 R=reflect(-V,N), H=normalize(Lk+V); float f=.03+.9*pow(ev,5.), gl=mix(.30,.7,nail)*k, nh=max(dot(N,H),0.); c+=(textureLod(uEnv,R,mix(4.6,2.2,nail)).rgb*f*1.2+vec3(1.,.9,.78)*(pow(nh,mix(22.,150.,nail))*mix(.07,.42,nail)+pow(nh,90.)*.03*(1.-nail)))*gl;
+      float beam=exp(-pow((p.y-uLine)*3.4,2.))*uScan*smoothstep(2.2,.3,p.z); c+=vec3(.35,1.1,1.15)*beam*1.1; c+=vec3(.12,.9,.95)*uOk*pow(ev,2.5)*.5*smoothstep(-9.,0.,p.y);
       gl_FragColor=vec4(c,uO); }` })); skin.renderOrder = 8;
   /* shirt cuff and jacket sleeve: tubes round the wrist with a few soft folds */
   const sleeve = (a, b, r0, r1, fold, col, seed) => {
@@ -613,10 +623,10 @@ async function office(env, q, logos, renderer, breathe) {
     x.textBaseline = "middle"; x.imageSmoothingQuality = "high";
     ["APPLANTICS (PVT) LTD", "POSSYSTEM.LK", "ATTENDANCESYSTEM.LK"].forEach((s, i) => {
       const y = 176 + i * 337, r = 124, X0 = 34; x.save(); x.shadowColor = "rgba(0,12,15,.85)"; x.shadowBlur = 26; x.shadowOffsetY = 12;
-      { const p = x.createLinearGradient(0, y - r, 0, y + r); p.addColorStop(0, "#ffffff"); p.addColorStop(1, "#d8ecee"); if (i === 2) { p.addColorStop(0, "#7cf3f2"); p.addColorStop(0.001, "#55eeee"); p.addColorStop(0.999, "#14a3b4"); } x.fillStyle = p; rr(x, X0, y - r, r * 2, r * 2, 76); x.fill(); }
+      { const p = x.createLinearGradient(0, y - r, 0, y + r); p.addColorStop(0, "#ffffff"); p.addColorStop(1, "#d8ecee"); if (i === 2) { p.addColorStop(0, "#3fdbe5"); p.addColorStop(0.001, "#28c4d2"); p.addColorStop(0.999, "#0b7f91"); } x.fillStyle = p; rr(x, X0, y - r, r * 2, r * 2, 76); x.fill(); }
       x.restore(); if (logos && i < 2) { const e = r * 0.72; x.drawImage(logos, i * 512, 0, 512, 512, X0 + r - e, y - e, e * 2, e * 2); }
-      if (i === 2) { x.save(); x.translate(X0, y - r); x.scale(r * 2 / 58, r * 2 / 58); x.translate(-3, -3); x.lineCap = x.lineJoin = "round"; x.strokeStyle = "#00303a"; x.lineWidth = 3.4; x.stroke(new Path2D("M18 24a14 14 0 0 1 28 0M22 31v-5a10 10 0 0 1 20 0v5M27 39V27a5 5 0 0 1 10 0v7M32 28v16M18 31v6m5 5v4")); x.strokeStyle = "#fff"; x.lineWidth = 4.5; x.stroke(new Path2D("m38 43 5 5 10-12")); x.restore(); }
-      x.save(); x.shadowColor = "rgba(0,12,15,.9)"; x.shadowBlur = 14; x.shadowOffsetY = 9; x.fillStyle = "#f4ffff"; x.font = `700 134px ${FONT.d}`; x.fillText(s, 336, y + 8, 1680); x.restore();
+      if (i === 2 && logos) { const e2 = r * 0.8; x.drawImage(logos, 30, 512, 326, 326, X0 + r - e2, y - e2, e2 * 2, e2 * 2); }
+      x.save(); x.shadowColor = "rgba(0,12,15,.9)"; x.shadowBlur = 14; x.shadowOffsetY = 9; x.fillStyle = "#f4ffff"; if (i === 2 && logos) x.drawImage(logos, 561, 566, 1462, 170, 336, y - 68, 1316, 153); else { x.font = `700 134px ${FONT.d}`; x.fillText(s, 336, y + 8, 1680); } x.restore();
     });
   });
   const signM = ink(inkTex(signC)), sg = plane(4.42, 2.275, signM); sg.position.set(-3.0, 2.15, Z1 + 0.05); sg.layers.set(INK); g.add(sg);
@@ -624,8 +634,8 @@ async function office(env, q, logos, renderer, breathe) {
   const veil = basic({ colorWrite: false }), shade = new Group(), hide = (to, ...b) => { const c = box(...b, veil); c.layers.set(INK); to.add(c); };
   hide(g, 6.22, 3.4, 0.3, 4, 1.7, -3); hide(g, 3.9, 1.1, 1, -3.2, 0.55, -7.5); for (const x of [-4.2, -2.3]) hide(g, 0.52, 0.31, 0.04, x, 1.03, -7.62); hide(g, 0.4, 3.4, 0.4, -4.62, 1.7, -5.7);
   for (const s of [-1, 1]) { hide(shade, 0.12, 3.1, 0.22, s * 1.93, 1.55, 8.1); hide(shade, 0.12, 3.4, 0.12, s * 4.8, 1.7, 11); } hide(shade, 4, 0.2, 0.22, 0, 3.07, 8.1); hide(shade, 22.5, 1, 1, 0, 3.6, 8.1); hide(shade, 10.2, 0.2, 3.1, 0, 3.52, 9.7); for (let i = 0; i <= 18; i++) { const x = lerp(-10.7, 10.7, i / 18); if (Math.abs(x) > 1.8) hide(shade, 0.05, 3.4, 0.14, x, 1.7, 8.12); } hide(shade, 0.4, 3.4, 0.4, -4.62, 1.7, 6.6); g.add(shade);
-  const name = sheet(2048, 292, (x) => { x.font = `700 181px ${FONT.d}`; x.textBaseline = "middle"; x.shadowBlur = 14; x.shadowColor = "rgba(0,16,20,.95)"; x.shadowOffsetY = 7; let X2 = 102; for (const [s, c] of [["Attendance", "#f6ffff"], ["System", "#55eeee"], [".lk", "#f6ffff"]]) { x.fillStyle = c; x.fillText(s, X2, 152); X2 += x.measureText(s).width; } });
-  const ext = new Group(), nm = plane(9.2, 1.312, ink(inkTex(name))); nm.position.set(0.3, 4.3, Z0 + 1.72); nm.layers.set(INK); ext.add(nm); g.add(ext);
+  const name = sheet(2048, 340, (x) => { x.shadowBlur = 14; x.shadowColor = "rgba(0,16,20,.95)"; x.shadowOffsetY = 7; if (logos) { x.imageSmoothingQuality = "high"; x.drawImage(logos, 0, 512, 2040, 326, 4, 4, 2040, 326); return; } x.font = `700 181px ${FONT.d}`; x.textBaseline = "middle"; let X2 = 102; for (const [s, c] of [["Attendance", "#f6ffff"], ["System", "#55eeee"], [".lk", "#f6ffff"]]) { x.fillStyle = c; x.fillText(s, X2, 152); X2 += x.measureText(s).width; } });
+  const ext = new Group(), nm = plane(9.2, 9.2 * 340 / 2048, ink(inkTex(name))); nm.position.set(0.3, 4.3, Z0 + 1.72); nm.layers.set(INK); ext.add(nm); g.add(ext);
   const doorM = new THREE.MeshBasicMaterial({ color: "#8fe6ea", transparent: true, opacity: 0.07, depthWrite: false }), frame = basic({ color: "#1c2a2d" }), doors = [-1, 1].map((s) => { const d = new Group(); d.add(box(1.9, 2.95, 0.03, 0, 1.48, 0, doorM), box(0.045, 2.95, 0.05, -s * 0.93, 1.48, 0, frame), box(0.045, 2.95, 0.05, s * 0.93, 1.48, 0, frame), box(1.9, 0.06, 0.05, 0, 0.03, 0, frame), box(1.9, 0.05, 0.05, 0, 2.94, 0, frame), box(0.03, 0.9, 0.05, -s * 0.84, 1.1, 0.05, lit("#cfeef0", 0.7))); d.position.set(s * 0.95, 0, Z0 + 0.06); d.s = s; g.add(d); return d; });
 
   /* --- the terminal on its wall */
@@ -753,7 +763,7 @@ function makePath(tall) {
     return (t) => { let i = 0; while (i < n - 2 && t > T[i + 1]) i++; const h = T[i + 1] - T[i], u = clamp((t - T[i]) / h), u2 = u * u, u3 = u2 * u; return [0, 1].map((c) => ch[c][i].clone().multiplyScalar(2 * u3 - 3 * u2 + 1).add(tan[c][i].clone().multiplyScalar((u3 - 2 * u2 + u) * h)).add(ch[c][i + 1].clone().multiplyScalar(-2 * u3 + 3 * u2)).add(tan[c][i + 1].clone().multiplyScalar((u3 - u2) * h))); };
   };
   /* A: one unbroken power zoom, orbit -> street */
-  const d0 = tall ? 25500 : 16200, d1 = 44, mid = V(1480, 0, -1150), foot = V(0, 3.6, 0);
+  const d0 = tall ? 25500 : 16200, d1 = 44, mid = V(1017, 0, -988), foot = V(0, 3.6, 0);
   const dive = (t) => {
     const s = clamp(t / 0.2), e = lerp(s, s * s * (3 - 2 * s), 0.55), d = Math.exp(lerp(Math.log(d0), Math.log(d1), e)), k = (d - d1) / (d0 - d1), look = foot.clone().lerp(mid, k);
     const el = (lerp(62, 48, ramp(0, 0.5, s)) - 41 * ramp(0.52, 1, s)) * Math.PI / 180, az = (lerp(-10, 34, ramp(0, 0.55, s)) - 34 * ramp(0.5, 0.98, s)) * Math.PI / 180;
@@ -766,7 +776,7 @@ function makePath(tall) {
   for (let i = 0; i <= 9; i++) { const u = lerp(0.09, 0.83, i / 9), f = roadFrame(u), l = roadFrame(Math.min(1, u + 0.085)), e = lerp(up, 22, ramp(0.7, 0.83, u)); ks.push([lerp(0.53, 0.686, i / 9), fromData(f.p.x, f.p.y + e, f.p.z).addScaledVector(f.s, Math.sin(i * 1.4) * 0.005 * (tall ? 0.2 : 1)), fromData(l.p.x, l.p.y + e * 0.55, l.p.z).lerp(fromData(CLOUD.x, CLOUD.y, CLOUD.z), ramp(0.6, 0.83, u) * 0.75)]); }
   ks.push([0.703, fromData(-18, 112, -838), fromData(0, 122, -905)], [CUT, fromData(-4, 158, -872), fromData(0, 190, -920)]);
   const Cc = hermite(ks), far2 = tall ? 1.55 : 1;
-  const E = hermite([[CUT, V(-2300, 3500 * far2, 6900), V(300, 0, 1500)], [0.765, V(-1750, 2150 * far2, 4300), V(500, 100, 200)], [0.82, V(-900, 1350 * far2, 2050), V(1100, 200, -900)], [0.875, V(950, 1500 * far2, 1150), V(1500, 100, -2700)], [0.93, V(3600, 2900 * far2, -200), V(700, 0, -2300)], [0.972, V(3300, 7200 * far2, 4300), V(1250, 0, -1500)], [1, V(1650, (tall ? 22500 : 14200), 7400), V(1480, 0, -1250)]]);
+  const SH = V(-463, 0, 162), E1 = hermite([[CUT, V(-2300, 3500 * far2, 6900), V(300, 0, 1500)], [0.765, V(-1750, 2150 * far2, 4300), V(500, 100, 200)], [0.82, V(-900, 1350 * far2, 2050), V(1100, 200, -900)], [0.875, V(950, 1500 * far2, 1150), V(1500, 100, -2700)], [0.93, V(3600, 2900 * far2, -200), V(700, 0, -2300)], [0.972, V(3300, 7200 * far2, 4300), V(1250, 0, -1500)], [1, V(1650, (tall ? 22500 : 14200), 7400), V(1480, 0, -1250)]]), E = (t) => { const [p, l] = E1(t); return [p.add(SH), l.add(SH)]; };
   const raw = (t) => (t < 0.193 ? dive(t) : t < 0.481 ? B(t) : t < CUT ? Cc(t) : E(t));
   /* average a few samples either side: removes any kink where two stretches meet */
   return (t, P, L) => {
@@ -834,7 +844,7 @@ async function start(el) {
 
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 1, 1e5), post = film(renderer, q), env = envMap(renderer);
   const bell = new MessageChannel(), wait = [], breathe = () => new Promise((r) => { wait.push(r); bell.port2.postMessage(0); }); bell.port1.onmessage = () => wait.shift()();      // build in slices so the page stays responsive
-  await loadArt().catch(() => {}); const signs = new THREE.ImageLoader().loadAsync(ASSETS + "wall-logos.webp").catch(() => null);
+  await loadArt().catch(() => {}); const signs = new THREE.ImageLoader().loadAsync(ASSETS + "wall-logos.webp?v=1a46c703ec").catch(() => null);
   const isl = await island(q, renderer); await breathe(); const off = await office(env, q, await signs, renderer, breathe); await breathe(); const twn = town(q, off.U), air = heavens(); await breathe(); const dat = dataWorld(q); await breathe();
   const R = rng(99), st = []; for (let i = 0; i < 900; i++) { const a = R() * 6.28, y = R() * 0.9 + 0.02, s = Math.sqrt(1 - y * y); st.push([Math.cos(a) * s * 60000, y * 60000, Math.sin(a) * s * 60000, 60, tint(C.ice, 0.25 + R() * 0.6)]); }
   const stars = glows(st, { min: 1.1, max: 3 }); scene.add(stars, air, isl, twn, off, dat);

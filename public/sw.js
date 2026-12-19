@@ -1,5 +1,5 @@
 /* AttendanceSystem.lk service worker: network-first, cache only as offline fallback */
-var CACHE = "as-v4";
+var CACHE = "as-v5";
 /* pictures redrawn under the same file names: ask the server whether the saved copy is still current */
 var REDRAWN = /\/assets\/img\/(blog-|attendance-system-|fingerprint-machine-|hero-)/;
 var CORE = ["/", "/assets/css/style.css", "/assets/js/main.js", "/assets/img/logo.svg", "/assets/img/app-icon-192.png"];

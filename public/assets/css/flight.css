@@ -22,6 +22,12 @@ body:has(.flight){background:transparent;color:var(--ink)}
 /* the same mark in the site's aqua; the page code still names logo.svg */
 .brand-mark,img[src$="/logo.svg"]{content:url(../img/logo-aqua.svg)}
 [stroke="#f87925"]{stroke:var(--orange)}
+/* the full logo in the header and the footer; the words stay in the page for readers, search engines and screen readers */
+.brand .brand-mark{content:url(../img/attendancesystem-logo-white.webp);width:auto;height:54px;max-width:none;flex:none}
+.brand>span{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.site-footer .brand .brand-mark{height:58px}
+@media (max-width:1020px){.brand .brand-mark{height:40px}.site-footer .brand .brand-mark{height:48px}}
+@media (max-width:760px){.inner-page .brand .brand-mark{height:32px}}
 
 /* ---------- the flight itself ---------- */
 .flight{position:fixed;z-index:-1;left:0;top:0;width:100%;height:100vh;overflow:hidden;pointer-events:none;background:#00161b center/cover no-repeat;contain:strict}
@@ -30,49 +36,49 @@ body:has(.flight){background:transparent;color:var(--ink)}
 .flight.ready canvas{opacity:1}
 .flight-off .flight::after,html:not(.js) .flight::after{content:"";position:absolute;inset:0;background:rgba(0,17,20,.62)}
 /* posters: first frame of each route */
-.flight[data-route="home"]{background-image:url(../img/flight/poster-home.webp?v=b6f5356731)}
-.flight[data-route="default"]{background-image:url(../img/flight/poster-default.webp?v=b6f5356731)}
-.flight[data-route="machines"]{background-image:url(../img/flight/poster-machines.webp?v=b6f5356731)}
-.flight[data-route="shop"]{background-image:url(../img/flight/poster-shop.webp?v=b6f5356731)}
-.flight[data-route="product"]{background-image:url(../img/flight/poster-product.webp?v=b6f5356731)}
-.flight[data-route="biometric"]{background-image:url(../img/flight/poster-biometric.webp?v=b6f5356731)}
-.flight[data-route="face"]{background-image:url(../img/flight/poster-face.webp?v=b6f5356731)}
-.flight[data-route="attendance"]{background-image:url(../img/flight/poster-attendance.webp?v=b6f5356731)}
-.flight[data-route="payroll"]{background-image:url(../img/flight/poster-payroll.webp?v=b6f5356731)}
-.flight[data-route="hr"]{background-image:url(../img/flight/poster-hr.webp?v=b6f5356731)}
-.flight[data-route="pricing"]{background-image:url(../img/flight/poster-pricing.webp?v=b6f5356731)}
-.flight[data-route="industries"]{background-image:url(../img/flight/poster-industries.webp?v=b6f5356731)}
-.flight[data-route="contact"]{background-image:url(../img/flight/poster-contact.webp?v=b6f5356731)}
-.flight[data-route="guides"]{background-image:url(../img/flight/poster-guides.webp?v=b6f5356731)}
-.flight[data-route="guide"]{background-image:url(../img/flight/poster-guide.webp?v=b6f5356731)}
-.flight[data-route="blog"]{background-image:url(../img/flight/poster-blog.webp?v=b6f5356731)}
-.flight[data-route="post-a"]{background-image:url(../img/flight/poster-post-a.webp?v=b6f5356731)}
-.flight[data-route="post-b"]{background-image:url(../img/flight/poster-post-b.webp?v=b6f5356731)}
-.flight[data-route="post-c"]{background-image:url(../img/flight/poster-post-c.webp?v=b6f5356731)}
-.flight[data-route="post-d"]{background-image:url(../img/flight/poster-post-d.webp?v=b6f5356731)}
-.flight[data-route="lost"]{background-image:url(../img/flight/poster-lost.webp?v=b6f5356731)}
+.flight[data-route="home"]{background-image:url(../img/flight/poster-home.webp?v=4f436b7b10)}
+.flight[data-route="default"]{background-image:url(../img/flight/poster-default.webp?v=4f436b7b10)}
+.flight[data-route="machines"]{background-image:url(../img/flight/poster-machines.webp?v=4f436b7b10)}
+.flight[data-route="shop"]{background-image:url(../img/flight/poster-shop.webp?v=4f436b7b10)}
+.flight[data-route="product"]{background-image:url(../img/flight/poster-product.webp?v=4f436b7b10)}
+.flight[data-route="biometric"]{background-image:url(../img/flight/poster-biometric.webp?v=4f436b7b10)}
+.flight[data-route="face"]{background-image:url(../img/flight/poster-face.webp?v=4f436b7b10)}
+.flight[data-route="attendance"]{background-image:url(../img/flight/poster-attendance.webp?v=4f436b7b10)}
+.flight[data-route="payroll"]{background-image:url(../img/flight/poster-payroll.webp?v=4f436b7b10)}
+.flight[data-route="hr"]{background-image:url(../img/flight/poster-hr.webp?v=4f436b7b10)}
+.flight[data-route="pricing"]{background-image:url(../img/flight/poster-pricing.webp?v=4f436b7b10)}
+.flight[data-route="industries"]{background-image:url(../img/flight/poster-industries.webp?v=4f436b7b10)}
+.flight[data-route="contact"]{background-image:url(../img/flight/poster-contact.webp?v=4f436b7b10)}
+.flight[data-route="guides"]{background-image:url(../img/flight/poster-guides.webp?v=4f436b7b10)}
+.flight[data-route="guide"]{background-image:url(../img/flight/poster-guide.webp?v=4f436b7b10)}
+.flight[data-route="blog"]{background-image:url(../img/flight/poster-blog.webp?v=4f436b7b10)}
+.flight[data-route="post-a"]{background-image:url(../img/flight/poster-post-a.webp?v=4f436b7b10)}
+.flight[data-route="post-b"]{background-image:url(../img/flight/poster-post-b.webp?v=4f436b7b10)}
+.flight[data-route="post-c"]{background-image:url(../img/flight/poster-post-c.webp?v=4f436b7b10)}
+.flight[data-route="post-d"]{background-image:url(../img/flight/poster-post-d.webp?v=4f436b7b10)}
+.flight[data-route="lost"]{background-image:url(../img/flight/poster-lost.webp?v=4f436b7b10)}
 @media (max-aspect-ratio:20/23){
-.flight[data-route="home"]{background-image:url(../img/flight/poster-home-tall.webp?v=b6f5356731)}
-.flight[data-route="default"]{background-image:url(../img/flight/poster-default-tall.webp?v=b6f5356731)}
-.flight[data-route="machines"]{background-image:url(../img/flight/poster-machines-tall.webp?v=b6f5356731)}
-.flight[data-route="shop"]{background-image:url(../img/flight/poster-shop-tall.webp?v=b6f5356731)}
-.flight[data-route="product"]{background-image:url(../img/flight/poster-product-tall.webp?v=b6f5356731)}
-.flight[data-route="biometric"]{background-image:url(../img/flight/poster-biometric-tall.webp?v=b6f5356731)}
-.flight[data-route="face"]{background-image:url(../img/flight/poster-face-tall.webp?v=b6f5356731)}
-.flight[data-route="attendance"]{background-image:url(../img/flight/poster-attendance-tall.webp?v=b6f5356731)}
-.flight[data-route="payroll"]{background-image:url(../img/flight/poster-payroll-tall.webp?v=b6f5356731)}
-.flight[data-route="hr"]{background-image:url(../img/flight/poster-hr-tall.webp?v=b6f5356731)}
-.flight[data-route="pricing"]{background-image:url(../img/flight/poster-pricing-tall.webp?v=b6f5356731)}
-.flight[data-route="industries"]{background-image:url(../img/flight/poster-industries-tall.webp?v=b6f5356731)}
-.flight[data-route="contact"]{background-image:url(../img/flight/poster-contact-tall.webp?v=b6f5356731)}
-.flight[data-route="guides"]{background-image:url(../img/flight/poster-guides-tall.webp?v=b6f5356731)}
-.flight[data-route="guide"]{background-image:url(../img/flight/poster-guide-tall.webp?v=b6f5356731)}
-.flight[data-route="blog"]{background-image:url(../img/flight/poster-blog-tall.webp?v=b6f5356731)}
-.flight[data-route="post-a"]{background-image:url(../img/flight/poster-post-a-tall.webp?v=b6f5356731)}
-.flight[data-route="post-b"]{background-image:url(../img/flight/poster-post-b-tall.webp?v=b6f5356731)}
-.flight[data-route="post-c"]{background-image:url(../img/flight/poster-post-c-tall.webp?v=b6f5356731)}
-.flight[data-route="post-d"]{background-image:url(../img/flight/poster-post-d-tall.webp?v=b6f5356731)}
-.flight[data-route="lost"]{background-image:url(../img/flight/poster-lost-tall.webp?v=b6f5356731)}
+.flight[data-route="home"]{background-image:url(../img/flight/poster-home-tall.webp?v=4f436b7b10)}
+.flight[data-route="default"]{background-image:url(../img/flight/poster-default-tall.webp?v=4f436b7b10)}
+.flight[data-route="machines"]{background-image:url(../img/flight/poster-machines-tall.webp?v=4f436b7b10)}
+.flight[data-route="shop"]{background-image:url(../img/flight/poster-shop-tall.webp?v=4f436b7b10)}
+.flight[data-route="product"]{background-image:url(../img/flight/poster-product-tall.webp?v=4f436b7b10)}
+.flight[data-route="biometric"]{background-image:url(../img/flight/poster-biometric-tall.webp?v=4f436b7b10)}
+.flight[data-route="face"]{background-image:url(../img/flight/poster-face-tall.webp?v=4f436b7b10)}
+.flight[data-route="attendance"]{background-image:url(../img/flight/poster-attendance-tall.webp?v=4f436b7b10)}
+.flight[data-route="payroll"]{background-image:url(../img/flight/poster-payroll-tall.webp?v=4f436b7b10)}
+.flight[data-route="hr"]{background-image:url(../img/flight/poster-hr-tall.webp?v=4f436b7b10)}
+.flight[data-route="pricing"]{background-image:url(../img/flight/poster-pricing-tall.webp?v=4f436b7b10)}
+.flight[data-route="industries"]{background-image:url(../img/flight/poster-industries-tall.webp?v=4f436b7b10)}
+.flight[data-route="contact"]{background-image:url(../img/flight/poster-contact-tall.webp?v=4f436b7b10)}
+.flight[data-route="guides"]{background-image:url(../img/flight/poster-guides-tall.webp?v=4f436b7b10)}
+.flight[data-route="guide"]{background-image:url(../img/flight/poster-guide-tall.webp?v=4f436b7b10)}
+.flight[data-route="blog"]{background-image:url(../img/flight/poster-blog-tall.webp?v=4f436b7b10)}
+.flight[data-route="post-a"]{background-image:url(../img/flight/poster-post-a-tall.webp?v=4f436b7b10)}
+.flight[data-route="post-b"]{background-image:url(../img/flight/poster-post-b-tall.webp?v=4f436b7b10)}
+.flight[data-route="post-c"]{background-image:url(../img/flight/poster-post-c-tall.webp?v=4f436b7b10)}
+.flight[data-route="post-d"]{background-image:url(../img/flight/poster-post-d-tall.webp?v=4f436b7b10)}
+.flight[data-route="lost"]{background-image:url(../img/flight/poster-lost-tall.webp?v=4f436b7b10)}
 }
 
 /* ---------- shared atmosphere: sections are windows on to the flight ---------- */

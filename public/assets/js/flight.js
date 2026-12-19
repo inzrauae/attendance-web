@@ -11,7 +11,7 @@
    1 unit = 1 metre at the office. The island is built around Narammala as the origin, so the
    deepest zooms keep full numeric precision. The page copy is never touched. */
 import * as THREE from "./vendor/three-0.187.0/three.module.min.js";
-import { office as buildOffice, bake, BUDGET, sliced, SKY } from "./office.js?v=a3f21b24de";          // raise this number whenever office.js changes
+import { office as buildOffice, bake, BUDGET, sliced, SKY, ahead, handShape } from "./office.js?v=04d3fada10";          // raise this number whenever office.js changes
 
 /* ------------------------------------------------------------------ helpers */
 const { Vector3, Color, Group, Mesh } = THREE;
@@ -49,7 +49,7 @@ const ink = (map, o = {}) => new THREE.ShaderMaterial({
   fragmentShader: "uniform sampler2D uT; uniform float uO,uK; varying vec2 v; void main(){ gl_FragColor=texture2D(uT,v,-.6)*uO*uK; }"
 });
 const cover = (x, y, hw, hh, [X, Y, HW, HH, o]) => { const f = Math.min((Math.min(x + hw, X + HW) - Math.max(x - hw, X - HW)) / (2 * hw), (Math.min(y + hh, Y + HH) - Math.max(y - hh, Y - HH)) / (2 * hh)); return f > 0 ? ramp(0, 0.1, f) * o : 0; };   // how much one box on screen is covered by another
-const sheet = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; };
+const sheet = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d", { willReadFrequently: true }), w, h); return c; };
 
 /* ------------------------------------------------------------------ glowing lines (screen-space quads: crisp at any zoom) */
 const FX = { slim: false };
@@ -151,7 +151,7 @@ export function glows(list, o = {}) {           // [x, y, z, size, [r,g,b,k]]
 /* ------------------------------------------------------------------ canvas textures */
 export function paint(w, h, draw, o = {}) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const x = c.getContext("2d"); draw(x, w, h);
+  const x = c.getContext("2d", { willReadFrequently: true }); draw(x, w, h);       // drawn by the processor: on the graphics chip, shadows and soft edges stall a first visit
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = o.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = 8;
   if (o.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...o.repeat); }
@@ -532,31 +532,10 @@ export function blob(S, lo, st, N, K = 0.5) {
   return g;
 }
 
-/* A hand pressing one finger on the glass. Measured in centimetres: the fingertip touches at 0,0,0,
-   +y is up the wall, +z comes out of it. Solid shapes melted together (distance field + surface nets). */
-const BONES = (() => {
-  const S = [], j = (k, ...p) => { for (let i = 0; i < p.length - 1; i++) S.push([p[i].slice(0, 3), p[i + 1].slice(0, 3), p[i][3], p[i + 1][3], k]); };
-  j(0.35, [0.0, 0.35, 0.82, 0.74], [0.12, -1.0, 1.0, 0.86], [0.28, -2.15, 1.34, 0.86], [0.55, -3.6, 1.95, 0.87], [0.82, -4.9, 2.6, 0.98], [1.15, -6.4, 3.1, 0.98], [1.7, -8.7, 3.55, 1.12]);                       // the finger that scans
-  j(0.3, [3.75, -8.3, 3.9, 1.14], [3.75, -5.9, 3.75, 0.98], [3.7, -4.75, 3.2, 1.0], [3.72, -5.3, 1.95, 0.9], [3.8, -6.8, 1.25, 0.82], [3.85, -7.9, 1.6, 0.76]);
-  j(0.3, [5.7, -8.7, 3.75, 1.08], [5.75, -6.5, 3.65, 0.94], [5.72, -5.45, 3.1, 0.95], [5.7, -6.0, 1.9, 0.85], [5.7, -7.4, 1.25, 0.78], [5.65, -8.5, 1.6, 0.72]);
-  j(0.3, [7.45, -9.5, 3.3, 0.98], [7.6, -7.7, 3.2, 0.8], [7.6, -6.8, 2.75, 0.8], [7.55, -7.3, 1.75, 0.72], [7.45, -8.4, 1.3, 0.66], [7.4, -9.3, 1.6, 0.62]);
-  j(0.6, [2.9, -14.6, 2.9, 1.5], [0.5, -12.2, 2.35, 1.42], [-0.75, -10.2, 2.2, 1.12], [-1.15, -8.3, 2.15, 0.98], [-0.95, -6.9, 2.1, 0.92], [-0.55, -5.7, 2.0, 0.72]);                                              // thumb
-  for (const [a, r] of [[[1.7, -8.7, 3.4], 1.1], [[3.75, -8.3, 3.7], 1.18], [[5.7, -8.7, 3.5], 1.14], [[7.45, -9.5, 3.05], 1.0]]) j(0.7, [...a, r], [4.4 + (a[0] - 4.4) * 0.5, -16.4, 3.9, 1.65]);
-  j(0.8, [2.6, -11.6, 2.4, 1.25], [4.2, -15.4, 3.0, 1.6]); j(0.8, [6.9, -11.6, 2.3, 1.15], [5.5, -15.6, 3.0, 1.55]); j(0.8, [3.9, -16.2, 3.9, 1.8], [4.9, -21, 5.3, 2.15], [6.2, -27, 7, 2.6]); j(0.8, [5.4, -16.3, 3.9, 1.75], [6.5, -21, 5.3, 2.15], [7.9, -27, 7, 2.6]);
-  for (const [x, xe] of [[1.7, 3.05], [3.75, 4.075], [5.7, 5.05], [7.45, 5.925]]) j(0.2, [x + 0.143 * (xe - x), -9.8, 4.5, 0.27], [x + 0.92 * (xe - x), -15.8, 5.2, 0.29]);      // tendons under the skin on the back of the hand
-  return S;
-})();
-export function* handSteps(light = {}) {
-  const st = 0.235, lo = [-3.4, -24, -0.2], N = [60, 112, 44], F = new Float32Array(N[0] * N[1] * N[2]).fill(50), at = (i, j, k) => i + N[0] * (j + N[1] * k);
-  const cap = (x, y, z, [a, b, r0, r1]) => { const X = b[0] - a[0], Y = b[1] - a[1], Z = b[2] - a[2], h = clamp(((x - a[0]) * X + (y - a[1]) * Y + (z - a[2]) * Z) / (X * X + Y * Y + Z * Z || 1)); return Math.hypot(x - a[0] - X * h, y - a[1] - Y * h, z - a[2] - Z * h) - lerp(r0, r1, h); };
-  for (const s of BONES) { yield; const [a, b, r0, r1, K] = s, r = Math.max(r0, r1) + K + st * 3, lim = [0, 1, 2].map((c) => [Math.max(0, Math.floor((Math.min(a[c], b[c]) - r - lo[c]) / st)), Math.min(N[c] - 1, Math.ceil((Math.max(a[c], b[c]) + r - lo[c]) / st))]); for (let k = lim[2][0]; k <= lim[2][1]; k++) for (let j = lim[1][0]; j <= lim[1][1]; j++) for (let i = lim[0][0]; i <= lim[0][1]; i++) { const o = at(i, j, k), d = F[o], e = cap(lo[0] + i * st, lo[1] + j * st, lo[2] + k * st, s), m = clamp(0.5 + 0.5 * (d - e) / K); F[o] = lerp(d, e, m) - K * m * (1 - m); } }
-  for (let k = 0; k < N[2]; k++) { const z = lo[2] + k * st; if (z < 0.6) for (let o = at(0, 0, k), e = o + N[0] * N[1]; o < e; o++) F[o] = Math.max(F[o], 0.04 - z); }                        // the fingertip flattens against the glass
-  const S = (x, y, z) => { const a = clamp((x - lo[0]) / st, 0, N[0] - 1.001), b = clamp((y - lo[1]) / st, 0, N[1] - 1.001), c = clamp((z - lo[2]) / st, 0, N[2] - 1.001), i = a | 0, j = b | 0, k = c | 0, u = a - i, v = b - j, w = c - k, o = at(i, j, k), X = N[0], Y = N[0] * N[1]; return lerp(lerp(lerp(F[o], F[o + 1], u), lerp(F[o + X], F[o + X + 1], u), v), lerp(lerp(F[o + Y], F[o + Y + 1], u), lerp(F[o + Y + X], F[o + Y + X + 1], u), v), w); };
-  const id = new Int32Array(F.length).fill(-1), P = [], I = [], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v = new Float32Array(8);
-  for (let k = 0; k < N[2] - 1; k++) { if (k % 6 === 0) yield; for (let j = 0; j < N[1] - 1; j++) for (let i = 0; i < N[0] - 1; i++) { let s = 0; for (let c = 0; c < 8; c++) { v[c] = F[at(i + (c & 1), j + (c >> 1 & 1), k + (c >> 2))]; if (v[c] < 0) s++; } if (!s || s === 8) continue; let n = 0, x = 0, y = 0, z = 0; for (const [a, b] of E) if (v[a] < 0 !== v[b] < 0) { const t = v[a] / (v[a] - v[b]); x += lerp(a & 1, b & 1, t); y += lerp(a >> 1 & 1, b >> 1 & 1, t); z += lerp(a >> 2, b >> 2, t); n++; } id[at(i, j, k)] = P.length / 3; P.push(lo[0] + (i + x / n) * st, lo[1] + (j + y / n) * st, lo[2] + (k + z / n) * st); } }
-  for (let k = 1; k < N[2] - 1; k++) { if (k % 6 === 0) yield; for (let j = 1; j < N[1] - 1; j++) for (let i = 1; i < N[0] - 1; i++) { const o = F[at(i, j, k)] < 0, q = (a, b, c, d, w) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; w ? I.push(a, b, c, a, c, d) : I.push(a, c, b, a, d, c); }; if (o !== F[at(i + 1, j, k)] < 0) q(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], o); if (o !== F[at(i, j + 1, k)] < 0) q(id[at(i - 1, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], id[at(i, j, k - 1)], o); if (o !== F[at(i, j, k + 1)] < 0) q(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], o); } }
-  const nr = [], ao = []; for (let i = 0; i < P.length; i += 3) { if (i % 2400 === 0) yield; const x = P[i], y = P[i + 1], z = P[i + 2], e = 0.3, n = V(S(x + e, y, z) - S(x - e, y, z), S(x, y + e, z) - S(x, y - e, z), S(x, y, z + e) - S(x, y, z - e)).normalize(); let a = 0; for (const [d, w] of [[0.35, 0.9], [0.8, 0.6], [1.5, 0.4], [2.6, 0.22]]) a += Math.max(0, d - S(x + n.x * d, y + n.y * d, z + n.z * d)) * w / d; nr.push(n.x, n.y, n.z); ao.push(clamp(1.06 - a * 0.62, 0.08, 1)); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute("aO", new THREE.Float32BufferAttribute(ao, 1)); g.setIndex(I);
+/* A hand pressing one finger on the glass, in a shirt cuff and a jacket sleeve. Its shape (BONES, handShape) is in office.js */
+export function* handSteps(light = {}, shape = null) {
+  const s = shape || (yield* handShape());           // the shape is worked out in office.js, where the worker can make it while the page starts
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(s.P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(s.nr, 3)); g.setAttribute("aO", new THREE.BufferAttribute(s.ao, 1)); g.setIndex(new THREE.BufferAttribute(s.I, 1));
   const env = light.env || { value: null }, U = { ...G, uO: { value: 1 }, uOk: { value: 0 }, uScan: { value: 0 }, uLine: { value: 0 }, uEnv: env };
   const VSH = "attribute float aO; varying vec3 n,p,w,N0; varying float o; void main(){ p=position; N0=normal; vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; n=normalize(mat3(modelMatrix)*normal); o=aO; gl_Position=projectionMatrix*viewMatrix*q; }";
   const LIGHT = `uniform float uO,uTime,uOk,uScan,uLine; uniform samplerCube uEnv; varying vec3 n,p,w,N0; varying float o;
@@ -572,8 +551,8 @@ export function* handSteps(light = {}) {
     void main(){ vec3 N=normalize(n), M=normalize(N0), V=normalize(cameraPosition-w);
       /* finger nail on the far side of the tip */
       vec3 ax=normalize(vec3(-.10,.955,-.20)), sd=normalize(cross(ax,vec3(0.,0.,1.))), up=cross(sd,ax), c0=vec3(.04,-.30,1.50); float U1=dot(p-c0,ax), V1=dot(p-c0,sd), top=dot(M,up); vec2 nq=vec2(V1/.60,(U1-.05)/.80); float ed=pow(abs(nq.x),2.6)+pow(abs(nq.y),nq.y<0.?2.2:3.4), nail=(1.-smoothstep(.90,1.0,ed))*smoothstep(.25,.45,top), fold=smoothstep(.86,1.0,ed)*(1.-smoothstep(1.0,1.5,ed))*smoothstep(.15,.4,top);
-      float e=.03; vec3 g=vec3(bumpAt(p+vec3(e,0.,0.)),bumpAt(p+vec3(0.,e,0.)),bumpAt(p+vec3(0.,0.,e)))-bumpAt(p); g=(g-M*dot(g,M))/e; vec3 M2=normalize(M-g*(1.-nail)*.62); mat3 B=mat3(normalize(cross(vec3(0.,1.,.01),N)),vec3(0.),N); B[1]=cross(N,B[0]); mat3 A=mat3(normalize(cross(vec3(0.,1.,.01),M)),vec3(0.),M); A[1]=cross(M,A[0]); N=normalize(B*(transpose(A)*M2));
-      float fold2=clamp(1.+(bumpAt(p)-.012)*5.,.55,1.1), k=o*mix(fold2,1.,nail);
+      float e=.03; float b0=0.; vec3 g=vec3(0.); for(int i=0;i<4;i++){ if(float(i)>3.5+uTime*1e-30) break; vec3 d=vec3(0.); if(i<3) d[i]=e; float b=bumpAt(p+d); if(i<3) g[i]=b; else b0=b; } g-=b0; g=(g-M*dot(g,M))/e; vec3 M2=normalize(M-g*(1.-nail)*.62); mat3 B=mat3(normalize(cross(vec3(0.,1.,.01),N)),vec3(0.),N); B[1]=cross(N,B[0]); mat3 A=mat3(normalize(cross(vec3(0.,1.,.01),M)),vec3(0.),M); A[1]=cross(M,A[0]); N=normalize(B*(transpose(A)*M2));
+      float fold2=clamp(1.+(b0-.012)*5.,.55,1.1), k=o*mix(fold2,1.,nail);
       /* warm brown skin, redder over the joints and knuckles, a few faint veins on the back of the hand */
       vec3 alb=mix(vec3(.285,.108,.052),vec3(.345,.138,.068),n3(p*.8)); float fl=smoothstep(1.3,.2,length(p-vec3(.28,-2.15,2.1)))*.45+smoothstep(1.5,.2,length(p-vec3(.82,-4.9,3.4)))*.5;
       fl+=.3*(smoothstep(1.5,.3,length(p-vec3(1.7,-8.7,4.4)))+smoothstep(1.5,.3,length(p-vec3(3.75,-8.3,4.6)))+smoothstep(1.5,.3,length(p-vec3(5.7,-8.7,4.4)))+smoothstep(1.4,.3,length(p-vec3(7.45,-9.5,4.0)))); alb=mix(alb,vec3(.40,.125,.062),clamp(fl,0.,.75));
@@ -614,8 +593,8 @@ function printWall(w, h, slim) {
   m.renderOrder = 3; m.u = u; return m;
 }
 
-async function office(env, q, logo, renderer, breathe, pre, fonts, art) {
-  const g = new Group(), of = await buildOffice(renderer, q, ASSETS, G.uTime, breathe, pre, fonts), logos = (await art, await logo), Z0 = 8, Z1 = -9; g.add(of.root); g.U = of.U; g.kit = of; of.U.k.value = 1.2;
+async function office(env, q, logo, renderer, breathe, pre, fonts, art, haze, plan) {
+  const g = new Group(), of = await buildOffice(renderer, q, ASSETS, G.uTime, breathe, pre, fonts, haze, plan), logos = (await art, await logo), Z0 = 8, Z1 = -9; g.add(of.root); g.U = of.U; g.kit = of; of.U.k.value = 1.2;
   const soft = lit(PAL.cyan, 1.5);
   /* company wall: the real logos on lit plates, with clean lettering */
   const signC = sheet(2048, 1054, (x) => {
@@ -655,7 +634,7 @@ async function office(env, q, logo, renderer, breathe, pre, fonts, art) {
   const rd = rng(88), mo = []; for (let i = 0; i < (q.low ? 20 : 46); i++) mo.push([lerp(-6, 8, rd()), 0.4 + rd() * 2.6, lerp(Z1 + 0.6, Z0 - 1, rd()), 0.002 + rd() * 0.003, tint(C.ice, 0.12 + rd() * 0.2)]);
   const motes = glows(mo, { min: 0.8, max: 4, far: 20, twinkle: 0.9 }); g.add(floorL, stripL, motes);
 
-  const hd = await sliced(handSteps({ env: of.U.envIn }), breathe); g.add(hd);
+  const hd = await sliced(handSteps({ env: of.U.envIn }, plan && (await plan())?.hand), breathe); g.add(hd);
   g.update = (t) => {
     const slim = G.uRes.value.x < G.uRes.value.y * 0.62; sg.scale.setScalar(slim ? 0.8 : 1); sg.position.x = slim ? -2.68 : -3.0;        // narrow phones: the whole sign stays in view
     const G2 = of.G, inside = t < 0.474; signM.uniforms.uO.value = (1 - ramp(0, 0.7, VIEW.side)) * ramp(0.2, 0.232, t); sg.visible = t > 0.2 && t < 0.4 && VIEW.side < 0.7;     // the wall lettering waits until the page heading has scrolled away
@@ -668,6 +647,7 @@ async function office(env, q, logo, renderer, breathe, pre, fonts, art) {
     ringU.uO.value = ramp(0.35, 0.375, t) * (1 - ramp(0.452, 0.462, t)); ringU.uP.value = t < 0.398 ? 0 : read; ringU.uOk.value = done < 1 ? done : 0; ring.visible = ringU.uO.value > 0.002;
     face.material.uniforms.uT.value = ok ? faceB : faceA; dev.state(ok, band(0.4, 0.406, 0.418, 0.423, t), 1 - 0.97 * ramp(0.441, 0.462, t), read, ramp(0.422, 0.43, t));
   };
+  g.late = [wallP, ring, hd];                           // seen only from the scan onwards
   return g;
 }
 
@@ -835,7 +815,7 @@ async function start(el) {
   /* everything this page needs is asked for the moment it starts, all at once, while the graphics chip wakes up */
   const early = {}, fonts = Promise.race([Promise.all(["700 40px \"Bricolage Grotesque\"", "600 40px Geist"].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
   if (need.isl) early.isl = islandData();
-  if (need.off) { early.art = loadArt().catch(() => {}); early.logos = new THREE.ImageLoader().loadAsync(ASSETS + FILES.logos).catch(() => null); early.bake = bake(ASSETS); }
+  if (need.off) { early.plan = ahead(coarse || (navigator.hardwareConcurrency || 8) < 4 ? 256 : 512); early.art = loadArt().catch(() => {}); early.logos = new THREE.ImageLoader().loadAsync(ASSETS + FILES.logos).catch(() => null); early.bake = bake(ASSETS); }
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }); } catch (e) { root.classList.add("flight-off"); return; }
   root.classList.add("flight-on");
@@ -850,19 +830,20 @@ async function start(el) {
   const bell = new MessageChannel(), wait = [], breathe = () => new Promise((r) => { wait.push(r); bell.port2.postMessage(0); }); bell.port1.onmessage = () => wait.shift()();      // build in slices so the page stays responsive
   /* a part this page never shows is a stand-in that draws nothing, so the rest of the code does not have to ask */
   const ghost = () => ({ visible: false, position: { copy() {} }, update() {}, fit() {}, U: { haze: { value: 0 }, uHaze: { value: 0 }, go: { value: 0 }, wet: { value: 0 } }, material: { uniforms: { uO: { value: 0 } } } });
-  let isl = ghost(), twn = ghost(), air = ghost(), off = ghost(), dat = ghost(), stars = ghost();
+  let isl = ghost(), twn = ghost(), air = ghost(), off = ghost(), dat = ghost(), stars = ghost(); const haze = { value: 0 };
   /* the home page shows the island at once and builds the town, the office and the data world while the visitor reads; the camera waits at the edge of the island until they are ready */
   const staged = !!home && !calm && !everything && need.off;
   let limit = staged ? 0.08 : 1, capturing = false;
   const grow = {
     async isl() { const pre = await early.isl; await fonts; isl = await island(q, renderer, pre); scene.add(isl); },
     stars() { const R = rng(99), st = []; for (let i = 0; i < 900; i++) { const a = R() * 6.28, y = R() * 0.9 + 0.02, s = Math.sqrt(1 - y * y); st.push([Math.cos(a) * s * 60000, y * 60000, Math.sin(a) * s * 60000, 60, tint(C.ice, 0.25 + R() * 0.6)]); } stars = glows(st, { min: 1.1, max: 3 }); scene.add(stars); },
-    async off() { off = await office(env, q, early.logos, renderer, breathe, early.bake, fonts, early.art); scene.add(off); await breathe(); twn = town(q, off.U); air = heavens(); scene.add(twn, air); },
+    sky() { twn = town(q, { haze }); air = heavens(); scene.add(twn, air); },                       // the town shares the haze with the office, so it can come first
+    async off() { if (!twn.isObject3D) { grow.sky(); await breathe(); } off = await office(env, q, early.logos, renderer, breathe, early.bake, fonts, early.art, haze, early.plan); scene.add(off); },
     dat() { dat = dataWorld(q); scene.add(dat); }
   };
   const tiny = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), prepare = async () => { for (const o of [isl, twn, air, off, dat, stars]) if (o.isObject3D) o.visible = true; renderer.setRenderTarget(tiny); const p = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await p.catch(() => {}); };
   /* then their settings and pictures go to the graphics chip one by one */
-  const warm = async () => { const done = new Set(); let t = performance.now(); const tick = async () => { if (performance.now() - t > BUDGET.ms) { await breathe(); t = performance.now(); } }, list = []; scene.traverse((o) => { if (o.material) list.push(o.material); });
+  const warm = async (roots = [scene]) => { const done = new Set(); let t = performance.now(); const tick = async () => { if (performance.now() - t > BUDGET.ms) { await breathe(); t = performance.now(); } }, list = []; for (const r of roots) r.traverse((o) => { if (o.material) list.push(o.material); });
     for (const m of list) { if (done.has(m)) continue; done.add(m); const p = renderer.properties.get(m).currentProgram; if (p && !done.has(p)) { done.add(p); p.getUniforms(); p.getAttributes(); await tick(); }
       for (const x of [m.map, ...Object.values(m.uniforms || {}).map((u) => u && u.value)]) if (x && x.isTexture && !x.isRenderTargetTexture && x.image && !done.has(x)) { done.add(x); renderer.initTexture(x); await tick(); } } };
   /* photograph the street and the rooms once, for glass, floors and metal to reflect */
@@ -982,10 +963,21 @@ async function start(el) {
   resize(); T = want; dim = dimWant; draw(); el.classList.add("ready"); from = performance.now(); wake();
   if (!staged) { tiny.dispose(); el.classList.add("whole"); }
   else {
+    /* the rest is built and handed to the graphics chip while the visitor looks at the island, in the order the camera meets it;
+       the camera may fly as far as what is ready, so a visitor who scrolls at once is held for the shortest time */
     BUDGET.ms = 4;
-    await stage(["off", "dat"]); setScene(); await prepare(); tiny.dispose();
-    for (const t of PROBE) { forced = t; draw(); } forced = null; draw();             // every part is drawn once in one go, so nothing stutters on the way
-    limit = 1; BUDGET.ms = 8; el.classList.add("whole"); onScroll();
+    const lettering = (o) => o.layers.isEnabled(INK);      // lettering is drawn straight to the screen, the rest through the film
+    const compile = async (objs) => { const ink = [], p = []; for (const o of objs) o.traverse((c) => { if (lettering(c) && c.material) ink.push(c); });
+      renderer.setRenderTarget(tiny); for (const o of objs) p.push(renderer.compileAsync(o, camera, scene)); renderer.setRenderTarget(null); for (const o of ink) p.push(renderer.compileAsync(o, camera, scene));
+      await Promise.all(p).catch(() => {}); await warm(objs); };
+    const probe = async (ts) => { for (const t of ts) { await breathe(); forced = t; draw(); forced = null; draw(); } };    // each new part is drawn once out of sight, so nothing stutters on the way
+    const open = (t) => { limit = t; onScroll(); };
+    grow.sky(); await breathe(); await compile([twn, air]); open(0.0999);                            // the town and the sky: as far as the office
+    await grow.off(); await breathe();
+    await compile(off.children.filter((c) => !off.late.includes(c))); await cubes(); setScene(); await probe([0.13, 0.19, 0.25]); open(0.314);   // the office: as far as the scan
+    await compile(off.late); await probe([0.42, 0.46]); open(0.399);                               // the scan and the hand: as far as the fingerprint
+    grow.dat(); await breathe(); await compile([dat]); await probe([0.55, 0.7]);                     // the data world: everything
+    tiny.dispose(); limit = 1; BUDGET.ms = 8; el.classList.add("whole"); onScroll();
   }
   addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("visibilitychange", wake);

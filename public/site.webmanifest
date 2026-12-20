@@ -6,8 +6,8 @@
  "scope": "/",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#060b16",
- "theme_color": "#060b16",
+ "background_color": "#00161b",
+ "theme_color": "#00161b",
  "icons": [
   {
    "src": "/assets/img/app-icon-192.png",
@@ -20,15 +20,10 @@
    "type": "image/png"
   },
   {
-   "src": "/assets/img/app-icon-512.png",
+   "src": "/assets/img/app-icon-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
-  },
-  {
-   "src": "/assets/img/favicon.svg",
-   "sizes": "any",
-   "type": "image/svg+xml"
   }
  ],
  "shortcuts": [

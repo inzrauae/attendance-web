@@ -3,9 +3,15 @@
 # Custom 404 page
 ErrorDocument 404 /404.html
 
-# Force HTTPS
+# One canonical host and URL: www -> bare domain, /index.html -> /, then force HTTPS
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # www.attendancesystem.lk (http or https) -> https://attendancesystem.lk in one hop
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+  # .../index.html typed or linked by a visitor -> .../ (THE_REQUEST skips Apache's own DirectoryIndex lookup, so no loop)
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
+  RewriteRule ^ https://%{HTTP_HOST}/%1 [L,R=301]
   RewriteCond %{HTTPS} !=on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>

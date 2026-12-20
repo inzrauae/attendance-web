@@ -19,8 +19,8 @@ html{background:#00161b;color-scheme:dark}
 body,
 body:has(.flight){background:transparent;color:var(--ink)}
 ::selection{background:var(--orange);color:var(--on)}
-/* the same mark in the site's aqua; the page code still names logo.svg */
-.brand-mark,img[src$="/logo.svg"]{content:url(../img/logo-aqua.svg)}
+/* the current "a." mark (also the favicon and app icon); the page code still names logo.svg */
+.brand-mark,img[src$="/logo.svg"]{content:url(../img/favicon-96.png)}
 [stroke="#f87925"]{stroke:var(--orange)}
 /* the full logo in the header and the footer; the words stay in the page for readers, search engines and screen readers */
 .brand .brand-mark{content:url(../img/attendancesystem-logo-white.webp);width:auto;height:54px;max-width:none;flex:none}

@@ -43,6 +43,21 @@ SITE = {
 UPDATED = datetime.date.today()
 
 
+def source_date(f):
+    """When a page's source last really changed: today if it has uncommitted edits, else its last commit date.
+    Used for sitemap <lastmod> and dateModified, so search engines see true dates instead of the build date."""
+    import subprocess
+    try:
+        rel = f.relative_to(ROOT).as_posix()
+        git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        if git("status", "--porcelain", "--", rel):
+            return UPDATED
+        d = git("log", "-1", "--format=%cs", "--", rel)
+        return datetime.date.fromisoformat(d) if d else UPDATED
+    except Exception:
+        return UPDATED
+
+
 def org_graph():
     u = SITE["url"]
     return [
@@ -53,7 +68,8 @@ def org_graph():
             "legalName": SITE["company"],
             "identifier": {"@type": "PropertyValue", "propertyID": "Company registration number (Registrar of Companies, Sri Lanka)", "value": SITE["reg_no"]},
             "url": u,
-            "logo": u + "assets/img/logo.svg",
+            # Google needs a raster logo (PNG/JPG, 112 px or more); it ignores SVG here
+            "logo": {"@type": "ImageObject", "url": u + "assets/img/app-icon-512.png", "width": 512, "height": 512},
             "image": u + "assets/img/og-attendancesystem-lk.jpg",
             "email": SITE["email"],
             "telephone": SITE["phone"],
@@ -78,7 +94,7 @@ def org_graph():
             "image": u + "assets/img/og-attendancesystem-lk.jpg",
             "telephone": SITE["phone"],
             "email": SITE["email"],
-            "priceRange": "LKR",
+            "priceRange": "LKR 4,900 – 65,500",  # cloud plans per month to the dearest machine
             "address": {
                 "@type": "PostalAddress",
                 "streetAddress": o["street"],
@@ -266,9 +282,12 @@ def build():
     for f in sorted((SRC / "pages").glob("*.html")):
         raw = f.read_text(encoding="utf-8")
         m = re.match(r"\s*<!--META\s*(\{.*?\})\s*-->", raw, re.S)
-        entries.append((json.loads(m.group(1)), raw[m.end():]))
-    posts = sorted([mt for mt, _ in entries if mt.get("blog")], key=lambda p: (p["blog"]["date"], -p["blog"].get("order", 99)), reverse=True)
-    for meta, body in entries:
+        entries.append((json.loads(m.group(1)), raw[m.end():], f))
+    posts = sorted([mt for mt, *_ in entries if mt.get("blog")], key=lambda p: (p["blog"]["date"], -p["blog"].get("order", 99)), reverse=True)
+    for meta, body, src in entries:
+        changed = source_date(src)
+        if meta.get("blog"):
+            changed = max(changed, datetime.date.fromisoformat(meta["blog"].get("updated", meta["blog"]["date"])))
         path = meta["path"]  # "" for home, "pricing/" etc, "404.html" special
         depth = path.count("/")
         root = "../" * depth if depth else "./"
@@ -304,7 +323,7 @@ def build():
         graph.append({
             "@type": "WebPage", "@id": canonical + "#webpage", "url": canonical, "name": meta["title"],
             "description": meta["description"], "inLanguage": "en-LK", "isPartOf": {"@id": SITE["url"] + "#website"},
-            "dateModified": UPDATED.isoformat(), "about": {"@id": SITE["url"] + "#org"},
+            "dateModified": changed.isoformat(), "about": {"@id": SITE["url"] + "#org"},
             "primaryImageOfPage": SITE["url"] + "assets/img/og-attendancesystem-lk.jpg",
         })
         if meta.get("faq"):
@@ -324,7 +343,7 @@ def build():
                     .replace("{{industries}}", partials.get("industries", ""))
                     .replace("{{products}}", partials.get("products", ""))
                     .replace("{{crumbs}}", crumbs_html)
-                    .replace("{{updated}}", UPDATED.strftime("%d %B %Y")))
+                    .replace("{{updated}}", changed.strftime("%d %B %Y")))
         preload = ""
         if meta.get("preload"):
             preload = f'<link rel="preload" as="image" href="{root}{meta["preload"]}" fetchpriority="high">'
@@ -346,17 +365,20 @@ def build():
         if nav:
             page = page.replace(f'data-nav="{nav}"', f'data-nav="{nav}" aria-current="page"')
         page = re.sub(r' data-nav="[^"]*"', "", page)
+        if path == "404.html":
+            # served at any missing URL with noindex: a canonical (or hreflang/og:url) here would point at the homepage and mix signals
+            page = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>\n|<meta property="og:url"[^>]*>\n', "", page)
 
         dest = OUT / (path + "index.html" if not path.endswith(".html") else path)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(page, encoding="utf-8")
         if path != "404.html" and "noindex" not in meta.get("robots", ""):
-            sitemap.append((canonical, meta.get("priority", "0.8")))
+            sitemap.append((canonical, meta.get("priority", "0.8"), changed))
         print("built", dest.relative_to(ROOT))
 
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for loc, pr in sitemap:
-        sm.append(f"  <url><loc>{loc}</loc><lastmod>{UPDATED.isoformat()}</lastmod><priority>{pr}</priority></url>")
+    for loc, pr, day in sitemap:
+        sm.append(f"  <url><loc>{loc}</loc><lastmod>{day.isoformat()}</lastmod><priority>{pr}</priority></url>")
     sm.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
     print("built public/sitemap.xml")
